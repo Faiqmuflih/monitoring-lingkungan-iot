@@ -197,7 +197,7 @@
     .leg-btn.muted { opacity: 0.4; }
     .leg-dot { width: 9px; height: 9px; border-radius: 50%; }
 
-    .canvas-container { position: relative; width: 100%; height: 340px; }
+    .canvas-container { position: relative; width: 100%; height: 295px; }
     canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
     .tooltip {
       position: absolute; pointer-events: none; display: none;
@@ -217,7 +217,31 @@
       border-radius: 14px; padding: 14px 18px; box-shadow: var(--shadow);
     }
     .strip-item span { font-size: 0.76rem; color: var(--muted); display: block; }
-    .strip-item strong { font-size: 1.15rem; font-weight: 700; margin-top: 3px; display: block; }
+    .strip-item strong { font-size: 1.08rem; font-weight: 700; margin-top: 3px; display: block; }
+
+    /* Recent Data Table & CSV Button */
+    .btn-export {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface-alt); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 12px; font-size: 0.78rem; font-weight: 600;
+      cursor: pointer; transition: border-color 0.2s, background 0.2s;
+    }
+    .btn-export:hover { border-color: var(--hum); background: var(--hum-soft); }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    .log-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; text-align: left; }
+    .log-table th {
+      color: var(--muted); font-weight: 600; font-size: 0.73rem; text-transform: uppercase;
+      letter-spacing: 0.4px; padding: 8px 10px; border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .log-table td {
+      padding: 9px 10px; border-bottom: 1px solid var(--border);
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .log-table tr:last-child td { border-bottom: none; }
+    .log-table tbody tr:hover { background: var(--surface-alt); }
   </style>
 </head>
 <body>
@@ -350,7 +374,7 @@
         </div>
       </section>
 
-      <!-- Right Column: Multi-Series Chart & Summary -->
+      <!-- Right Column: Multi-Series Chart, Summary & Recent Log Table -->
       <section class="right-stack">
         <div class="card">
           <div class="chart-header">
@@ -385,6 +409,36 @@
             <strong>Firebase RTDB (SG)</strong>
           </div>
         </div>
+
+        <!-- Recent Data Table & CSV Export -->
+        <div class="card">
+          <div class="card-top">
+            <div>
+              <span class="card-title">Riwayat Data Masuk Terbaru</span>
+              <div style="font-size:0.76rem;color:var(--muted);margin-top:2px;">6 pembacaan terakhir pada rentang waktu terpilih</div>
+            </div>
+            <button class="btn-export" onclick="exportCSV()" title="Unduh seluruh data pada rentang waktu terpilih">
+              &#8681; Download CSV
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table class="log-table">
+              <thead>
+                <tr>
+                  <th>Waktu</th>
+                  <th>Node</th>
+                  <th>Suhu</th>
+                  <th>Kelembapan</th>
+                  <th>Cahaya</th>
+                  <th>ADC</th>
+                </tr>
+              </thead>
+              <tbody id="logTableBody">
+                <tr><td colspan="6" style="color:var(--muted);text-align:center;padding:16px;">Menunggu data log...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
     </main>
   </div>
@@ -395,6 +449,7 @@
     let selectedHours = 24;
     let cachedDevices = {};
     let currentChartPoints = [];
+    let currentFilteredLogs = [];
     let visibleSeries = { suhu: true, kelembapan: true, cahaya: true };
 
     setInterval(() => {
@@ -486,7 +541,6 @@
       });
       if (!coords.length) return;
 
-      // Area gradient fill
       const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
       grad.addColorStop(0, color + '33');
       grad.addColorStop(1, color + '00');
@@ -498,7 +552,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Line stroke
       ctx.strokeStyle = color;
       ctx.lineWidth = 2.4;
       ctx.beginPath();
@@ -511,7 +564,7 @@
       const canvas = document.getElementById('historyChart');
       const dpr = window.devicePixelRatio || 1;
       const rect = canvas.parentElement.getBoundingClientRect();
-      const w = rect.width || 650, h = rect.height || 340;
+      const w = rect.width || 650, h = rect.height || 295;
       canvas.width = w * dpr;
       canvas.height = h * dpr;
 
@@ -549,7 +602,6 @@
       drawSeries(ctx, points, 'kelembapan', getCssVar('--hum'), padL, padT, stepX, plotH);
       drawSeries(ctx, points, 'cahaya', getCssVar('--light'), padL, padT, stepX, plotH);
 
-      // X-Axis time labels
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
       points.forEach((p, idx) => {
@@ -561,7 +613,6 @@
         }
       });
 
-      // Hover crosshair
       if (hoverIdx >= 0 && hoverIdx < n) {
         const hx = padL + hoverIdx * stepX;
         ctx.strokeStyle = mutedColor;
@@ -575,7 +626,6 @@
       }
     }
 
-    // Interactive Tooltip Listener
     const chartCanvas = document.getElementById('historyChart');
     const tooltipEl = document.getElementById('chartTooltip');
 
@@ -630,6 +680,36 @@
       document.getElementById(maxId).textContent = max.toFixed(decimals) + suffix;
     }
 
+    function exportCSV() {
+      if (!currentFilteredLogs.length) {
+        alert('Belum ada data pada rentang waktu ini untuk diunduh.');
+        return;
+      }
+      const headers = ['Timestamp_ms', 'Waktu', 'Node', 'Suhu_C', 'Kelembapan_Persen', 'Cahaya_Persen', 'Raw_ADC', 'RSSI_dBm'];
+      const rows = currentFilteredLogs.map(r => [
+        r.ts ?? '',
+        `"${formatDateTime(r.ts)}"`,
+        r._devId ?? '',
+        r.suhu ?? '',
+        r.kelembapan ?? '',
+        r.cahaya ?? '',
+        r.raw_adc ?? '',
+        r.rssi ?? ''
+      ].join(','));
+
+      const csvContent = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const devName = document.getElementById('deviceSelect').value;
+      a.href = url;
+      a.download = `telemetry-iot_${devName}_${selectedHours}jam.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
     function renderDashboard() {
       const devIds = Object.keys(cachedDevices);
       const sel = document.getElementById('deviceSelect');
@@ -661,12 +741,13 @@
         }
         if (d.logs) {
           Object.values(d.logs).forEach(item => {
-            if (item && item.ts >= cutoff) allLogs.push(item);
+            if (item && item.ts >= cutoff) allLogs.push({ ...item, _devId: id });
           });
         }
       });
 
       allLogs.sort((a, b) => a.ts - b.ts);
+      currentFilteredLogs = allLogs;
 
       const pill = document.getElementById('statusPill');
       const stTxt = document.getElementById('statusText');
@@ -712,6 +793,29 @@
       updateStatGroup(allLogs.map(x => x.kelembapan), 'minHum', 'avgHum', 'maxHum', '%', 1);
       updateStatGroup(allLogs.map(x => x.cahaya), 'minLight', 'avgLight', 'maxLight', '%', 0);
       document.getElementById('infoCount').textContent = `${allLogs.length} titik`;
+
+      // Render 6 latest rows in the table
+      const recentRows = allLogs.slice(-6).reverse();
+      const tbody = document.getElementById('logTableBody');
+      if (!recentRows.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:16px;">Belum ada data log pada rentang waktu ini.</td></tr>';
+      } else {
+        tbody.innerHTML = recentRows.map(r => {
+          const tVal = (r.suhu !== null && r.suhu !== undefined && !isNaN(r.suhu)) ? `${Number(r.suhu).toFixed(1)} °C` : '--';
+          const hVal = (r.kelembapan !== null && r.kelembapan !== undefined && !isNaN(r.kelembapan)) ? `${Number(r.kelembapan).toFixed(1)} %` : '--';
+          const lVal = (r.cahaya !== null && r.cahaya !== undefined && !isNaN(r.cahaya)) ? `${r.cahaya} %` : '--';
+          const aVal = (r.raw_adc !== null && r.raw_adc !== undefined) ? r.raw_adc : '--';
+          return `
+            <tr>
+              <td style="color:var(--muted);">${formatDateTime(r.ts)}</td>
+              <td><strong>${r._devId}</strong></td>
+              <td style="color:var(--temp);font-weight:600;">${tVal}</td>
+              <td style="color:var(--hum);font-weight:600;">${hVal}</td>
+              <td style="color:var(--light);font-weight:600;">${lVal}</td>
+              <td style="color:var(--muted);">${aVal}</td>
+            </tr>`;
+        }).join('');
+      }
 
       drawChart(allLogs.slice(-60));
     }
