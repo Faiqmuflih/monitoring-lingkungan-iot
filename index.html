@@ -3,156 +3,390 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard Monitoring Lingkungan IoT</title>
+  <title>Telemetry Lingkungan IoT — ESP32</title>
   <style>
-    :root { --bg:#0b1120; --card:#131c31; --border:#23304a; --text:#f1f5f9; --muted:#94a3b8; --orange:#f97316; --blue:#38bdf8; --yellow:#facc15; --green:#22c55e; --red:#ef4444; }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',system-ui,sans-serif; }
-    body { background:var(--bg); color:var(--text); }
-    .topbar { background:linear-gradient(90deg,#172554,#1e3a8a); padding:16px 28px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1d4ed8; }
-    .topbar h1 { font-size:1.35rem; font-weight:700; }
-    .topbar p { font-size:0.82rem; color:#bfdbfe; margin-top:3px; }
-    .clock { font-size:1.4rem; font-weight:700; font-variant-numeric:tabular-nums; }
-    .wrap { max-width:1260px; margin:0 auto; padding:20px; }
-    .toolbar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:20px; }
-    .filters { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-    select, .btn-filter { background:var(--card); color:var(--text); border:1px solid var(--border); padding:8px 14px; border-radius:8px; font-size:0.85rem; cursor:pointer; }
-    .btn-filter.active { background:#0284c7; border-color:#38bdf8; font-weight:600; }
-    .conn-status { display:flex; align-items:center; gap:8px; font-size:0.88rem; font-weight:600; }
-    .dot { width:10px; height:10px; border-radius:50%; background:var(--red); display:inline-block; }
-    .dot.online { background:var(--green); box-shadow:0 0 8px var(--green); }
-    .grid-top { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-bottom:18px; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; }
-    .card-label { font-size:0.8rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:10px; }
-    .gauge-wrap { display:flex; flex-direction:column; align-items:center; }
-    .gauge-val { font-size:2.1rem; font-weight:700; margin-top:-34px; }
-    .gauge-unit { font-size:0.82rem; color:var(--muted); margin-bottom:12px; }
-    .stats-row { width:100%; display:grid; grid-template-columns:repeat(3,1fr); text-align:center; border-top:1px solid var(--border); padding-top:10px; font-size:0.8rem; }
-    .stats-row span { display:block; color:var(--muted); margin-bottom:3px; }
-    .info-list { display:flex; flex-direction:column; gap:13px; margin-top:6px; font-size:0.88rem; }
-    .info-item { display:flex; justify-content:space-between; align-items:center; }
-    .info-item span:first-child { color:var(--muted); }
-    .pill { padding:3px 10px; border-radius:999px; font-size:0.78rem; font-weight:700; background:rgba(34,197,94,0.18); color:var(--green); }
-    .pill.warn { background:rgba(234,179,8,0.2); color:var(--yellow); }
-    .pill.dark { background:rgba(239,68,68,0.2); color:var(--red); }
-    .grid-bottom { display:grid; grid-template-columns:2fr 1fr; gap:18px; }
-    @media(max-width:850px){ .grid-bottom { grid-template-columns:1fr; } }
-    .chart-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
-    .legend { display:flex; gap:14px; font-size:0.8rem; color:var(--muted); }
-    .legend span { display:flex; align-items:center; gap:5px; }
-    .leg-box { width:12px; height:4px; border-radius:2px; display:inline-block; }
-    canvas { width:100%; height:240px; display:block; }
-    .dev-item { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); font-size:0.88rem; }
-    .dev-item:last-child { border-bottom:none; }
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --temp: #e11d48;
+      --temp-soft: rgba(225, 29, 72, 0.12);
+      --hum: #0891b2;
+      --hum-soft: rgba(8, 145, 178, 0.12);
+      --light: #d97706;
+      --light-soft: rgba(217, 119, 6, 0.14);
+      --ok: #059669;
+      --ok-soft: rgba(5, 150, 105, 0.12);
+      --bad: #dc2626;
+      --bad-soft: rgba(220, 38, 38, 0.12);
+      --grid-line: #e2e8f0;
+      --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+    }
+
+    [data-theme="dark"] {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-alt: #182234;
+      --border: #1f2937;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --temp: #fb7185;
+      --temp-soft: rgba(251, 113, 133, 0.15);
+      --hum: #22d3ee;
+      --hum-soft: rgba(34, 211, 238, 0.15);
+      --light: #fbbf24;
+      --light-soft: rgba(251, 191, 36, 0.15);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.15);
+      --bad: #f87171;
+      --bad-soft: rgba(248, 113, 113, 0.15);
+      --grid-line: #1f2937;
+      --shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); transition: background 0.25s, color 0.25s; }
+
+    .container { max-width: 1320px; margin: 0 auto; padding: 20px; }
+
+    /* Header Bar */
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, #0f172a, #334155);
+      color: #fff; display: grid; place-items: center;
+      font-weight: 800; font-size: 0.95rem; letter-spacing: 0.5px;
+    }
+    [data-theme="dark"] .brand-icon { background: linear-gradient(135deg, #0891b2, #0284c7); }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.2px; }
+    .brand span { font-size: 0.8rem; color: var(--muted); display: block; margin-top: 2px; }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    select, .btn-theme {
+      background: var(--surface-alt); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 12px; font-size: 0.84rem; font-weight: 500; cursor: pointer;
+    }
+    .segmented {
+      display: inline-flex; background: var(--surface-alt);
+      border: 1px solid var(--border); border-radius: 10px; padding: 3px;
+    }
+    .seg-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 5px 11px; border-radius: 7px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 7px 13px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+      background: var(--bad-soft); color: var(--bad);
+    }
+    .status-pill.online { background: var(--ok-soft); color: var(--ok); }
+    .pulse { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .status-pill.online .pulse { animation: ping 1.6s infinite; }
+    @keyframes ping { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.35); } }
+
+    .clock-box {
+      font-variant-numeric: tabular-nums; font-weight: 700; font-size: 0.92rem;
+      padding: 7px 12px; border-radius: 10px; background: var(--surface-alt); border: 1px solid var(--border);
+    }
+
+    /* Bento Main Grid */
+    .bento { display: grid; grid-template-columns: 410px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 980px) { .bento { grid-template-columns: 1fr; } }
+
+    .left-stack, .right-stack { display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; box-shadow: var(--shadow);
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .card-title { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); }
+
+    /* Hero Temperature Card */
+    .temp-hero { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+    .temp-number { font-size: 3rem; font-weight: 800; letter-spacing: -1.5px; line-height: 1; color: var(--temp); }
+    .temp-unit { font-size: 1.1rem; font-weight: 600; color: var(--muted); margin-left: 4px; }
+    .badge { padding: 4px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 700; background: var(--ok-soft); color: var(--ok); }
+    .badge.warn { background: var(--temp-soft); color: var(--temp); }
+    .badge.cold { background: var(--hum-soft); color: var(--hum); }
+    .badge.off { background: var(--surface-alt); color: var(--muted); }
+
+    .spectrum-wrap { margin: 14px 0 16px; }
+    .spectrum-bar {
+      height: 10px; border-radius: 999px; position: relative;
+      background: linear-gradient(90deg, #38bdf8 0%, #22c55e 45%, #f59e0b 72%, #e11d48 100%);
+    }
+    .spectrum-marker {
+      position: absolute; top: -4px; width: 18px; height: 18px; border-radius: 50%;
+      background: var(--surface); border: 4px solid var(--temp);
+      transform: translateX(-50%); transition: left 0.4s ease; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .spectrum-scale { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); margin-top: 6px; }
+
+    .mini-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      background: var(--surface-alt); border-radius: 12px; padding: 10px; text-align: center;
+    }
+    .mini-stats span { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 2px; }
+    .mini-stats strong { font-size: 0.88rem; font-weight: 700; }
+
+    /* Dual Ring Cards */
+    .dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 460px) { .dual-grid { grid-template-columns: 1fr; } }
+    .ring-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+    .ring-box { position: relative; width: 64px; height: 64px; flex-shrink: 0; }
+    .ring-box svg { transform: rotate(-90deg); width: 64px; height: 64px; }
+    .ring-val { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.5px; }
+    .ring-sub { font-size: 0.75rem; color: var(--muted); }
+
+    /* Diagnostics & Device List */
+    .diag-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 0.84rem;
+    }
+    .diag-row:last-child { border-bottom: none; }
+    .diag-row span:first-child { color: var(--muted); }
+
+    .wifi-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 13px; margin-right: 6px; }
+    .wifi-bars i { width: 3px; background: var(--border); border-radius: 1px; display: block; }
+    .wifi-bars i:nth-child(1) { height: 4px; }
+    .wifi-bars i:nth-child(2) { height: 7px; }
+    .wifi-bars i:nth-child(3) { height: 10px; }
+    .wifi-bars i:nth-child(4) { height: 13px; }
+    .wifi-bars.lvl-1 i:nth-child(1),
+    .wifi-bars.lvl-2 i:nth-child(-n+2),
+    .wifi-bars.lvl-3 i:nth-child(-n+3),
+    .wifi-bars.lvl-4 i { background: var(--ok); }
+
+    .node-chip {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 12px; border-radius: 10px; background: var(--surface-alt);
+      border: 1px solid var(--border); margin-top: 8px; cursor: pointer; font-size: 0.84rem;
+    }
+    .node-chip:hover { border-color: var(--hum); }
+    .node-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--bad); display: inline-block; margin-right: 8px; }
+    .node-dot.on { background: var(--ok); }
+
+    /* Chart Section */
+    .chart-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .legend-toggles { display: flex; flex-wrap: wrap; gap: 8px; }
+    .leg-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+      cursor: pointer; transition: opacity 0.2s;
+    }
+    .leg-btn.muted { opacity: 0.4; }
+    .leg-dot { width: 9px; height: 9px; border-radius: 50%; }
+
+    .canvas-container { position: relative; width: 100%; height: 340px; }
+    canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+    .tooltip {
+      position: absolute; pointer-events: none; display: none;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 0.78rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 10; min-width: 155px;
+    }
+    .tooltip-time { font-weight: 700; margin-bottom: 5px; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
+    .tooltip-item { display: flex; justify-content: space-between; gap: 12px; margin-top: 3px; }
+
+    .summary-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+    }
+    @media (max-width: 600px) { .summary-strip { grid-template-columns: 1fr; } }
+    .strip-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 18px; box-shadow: var(--shadow);
+    }
+    .strip-item span { font-size: 0.76rem; color: var(--muted); display: block; }
+    .strip-item strong { font-size: 1.15rem; font-weight: 700; margin-top: 3px; display: block; }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <div>
-      <h1>Dashboard Monitoring Lingkungan IoT</h1>
-      <p>ESP32 &rarr; Firebase &rarr; Vercel &bull; DHT22 &amp; Sensor LDR</p>
-    </div>
-    <div class="clock" id="liveClock">--.--.--</div>
-  </div>
+  <div class="container">
+    <!-- Top Navigation & Controls -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">IoT</div>
+        <div>
+          <h1>Environmental Telemetry</h1>
+          <span>ESP32 Node &bull; DHT22 &amp; LDR Sensor Stream</span>
+        </div>
+      </div>
 
-  <div class="wrap">
-    <div class="toolbar">
-      <div class="filters">
+      <div class="controls">
         <select id="deviceSelect" onchange="renderDashboard()">
-          <option value="ALL">Semua alat</option>
+          <option value="ALL">Semua Node</option>
         </select>
-        <button class="btn-filter" onclick="setHours(1, this)">1 jam</button>
-        <button class="btn-filter" onclick="setHours(6, this)">6 jam</button>
-        <button class="btn-filter active" onclick="setHours(24, this)">24 jam</button>
-        <button class="btn-filter" onclick="setHours(168, this)">7 hari</button>
-      </div>
-      <div class="conn-status">
-        <i class="dot" id="statusDot"></i>
-        <span id="statusText">OFFLINE (menunggu data)</span>
-      </div>
-    </div>
 
-    <div class="grid-top">
-      <div class="card">
-        <div class="card-label">Suhu</div>
-        <div class="gauge-wrap">
-          <svg width="210" height="118" viewBox="0 0 220 125">
-            <path d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#26334d" stroke-width="18" stroke-linecap="round"/>
-            <path id="arcTemp" d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#f97316" stroke-width="18" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="283"/>
-          </svg>
-          <div class="gauge-val" id="valTemp">--</div>
-          <div class="gauge-unit">&deg;C</div>
-          <div class="stats-row">
-            <div><span>Min</span><strong id="minTemp">--</strong></div>
-            <div><span>Rata&sup2;</span><strong id="avgTemp">--</strong></div>
-            <div><span>Maks</span><strong id="maxTemp">--</strong></div>
+        <div class="segmented">
+          <button class="seg-btn" onclick="setHours(1, this)">1J</button>
+          <button class="seg-btn" onclick="setHours(6, this)">6J</button>
+          <button class="seg-btn active" onclick="setHours(24, this)">24J</button>
+          <button class="seg-btn" onclick="setHours(168, this)">7H</button>
+        </div>
+
+        <div class="status-pill" id="statusPill">
+          <span class="pulse"></span>
+          <span id="statusText">OFFLINE</span>
+        </div>
+
+        <button class="btn-theme" onclick="toggleTheme()" id="themeBtn" title="Ganti Tema">Mode Gelap</button>
+        <div class="clock-box" id="liveClock">--:--:--</div>
+      </div>
+    </header>
+
+    <!-- Bento Grid -->
+    <main class="bento">
+      <!-- Left Column: Live Readings & Hardware Health -->
+      <section class="left-stack">
+        <!-- Temperature Hero Card -->
+        <div class="card">
+          <div class="card-top">
+            <span class="card-title">Suhu Ruangan (DHT22)</span>
+            <span class="badge off" id="infoCond">Menunggu Data</span>
+          </div>
+          <div class="temp-hero">
+            <div><span class="temp-number" id="valTemp">--</span><span class="temp-unit">&deg;C</span></div>
+          </div>
+          <div class="spectrum-wrap">
+            <div class="spectrum-bar">
+              <div class="spectrum-marker" id="markerTemp" style="left: 0%;"></div>
+            </div>
+            <div class="spectrum-scale">
+              <span>0&deg;C</span>
+              <span>25&deg;C</span>
+              <span>50&deg;C</span>
+            </div>
+          </div>
+          <div class="mini-stats">
+            <div><span>Minimum</span><strong id="minTemp">--</strong></div>
+            <div><span>Rata-rata</span><strong id="avgTemp">--</strong></div>
+            <div><span>Maksimum</span><strong id="maxTemp">--</strong></div>
           </div>
         </div>
-      </div>
 
-      <div class="card">
-        <div class="card-label">Kelembapan</div>
-        <div class="gauge-wrap">
-          <svg width="210" height="118" viewBox="0 0 220 125">
-            <path d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#26334d" stroke-width="18" stroke-linecap="round"/>
-            <path id="arcHum" d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#38bdf8" stroke-width="18" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="283"/>
-          </svg>
-          <div class="gauge-val" id="valHum">--</div>
-          <div class="gauge-unit">%RH</div>
-          <div class="stats-row">
-            <div><span>Min</span><strong id="minHum">--</strong></div>
-            <div><span>Rata&sup2;</span><strong id="avgHum">--</strong></div>
-            <div><span>Maks</span><strong id="maxHum">--</strong></div>
+        <!-- Humidity & Light Dual Cards -->
+        <div class="dual-grid">
+          <div class="card">
+            <div class="card-top"><span class="card-title">Kelembapan</span></div>
+            <div class="ring-row">
+              <div class="ring-box">
+                <svg viewBox="0 0 64 64">
+                  <circle cx="32" cy="32" r="26" fill="none" stroke="var(--border)" stroke-width="7"/>
+                  <circle id="ringHum" cx="32" cy="32" r="26" fill="none" stroke="var(--hum)" stroke-width="7" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4"/>
+                </svg>
+              </div>
+              <div>
+                <div class="ring-val" id="valHum" style="color:var(--hum)">--</div>
+                <div class="ring-sub">%RH Relatif</div>
+              </div>
+            </div>
+            <div class="mini-stats">
+              <div><span>Min</span><strong id="minHum">--</strong></div>
+              <div><span>Avg</span><strong id="avgHum">--</strong></div>
+              <div><span>Max</span><strong id="maxHum">--</strong></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-top"><span class="card-title">Cahaya (LDR)</span></div>
+            <div class="ring-row">
+              <div class="ring-box">
+                <svg viewBox="0 0 64 64">
+                  <circle cx="32" cy="32" r="26" fill="none" stroke="var(--border)" stroke-width="7"/>
+                  <circle id="ringLight" cx="32" cy="32" r="26" fill="none" stroke="var(--light)" stroke-width="7" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4"/>
+                </svg>
+              </div>
+              <div>
+                <div class="ring-val" id="valLight" style="color:var(--light)">--</div>
+                <div class="ring-sub">% Intensitas</div>
+              </div>
+            </div>
+            <div class="mini-stats">
+              <div><span>Min</span><strong id="minLight">--</strong></div>
+              <div><span>Avg</span><strong id="avgLight">--</strong></div>
+              <div><span>Max</span><strong id="maxLight">--</strong></div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="card">
-        <div class="card-label">Intensitas Cahaya</div>
-        <div class="gauge-wrap">
-          <svg width="210" height="118" viewBox="0 0 220 125">
-            <path d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#26334d" stroke-width="18" stroke-linecap="round"/>
-            <path id="arcLight" d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#facc15" stroke-width="18" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="283"/>
-          </svg>
-          <div class="gauge-val" id="valLight">--</div>
-          <div class="gauge-unit">% Cahaya</div>
-          <div class="stats-row">
-            <div><span>Min</span><strong id="minLight">--</strong></div>
-            <div><span>Rata&sup2;</span><strong id="avgLight">--</strong></div>
-            <div><span>Maks</span><strong id="maxLight">--</strong></div>
+        <!-- Hardware Telemetry & Active Nodes -->
+        <div class="card">
+          <div class="card-top"><span class="card-title">Diagnostik &amp; Node Aktif</span></div>
+          <div class="diag-row"><span>Node Terpilih</span><strong id="infoDevice">--</strong></div>
+          <div class="diag-row"><span>Sinkronisasi Terakhir</span><strong id="infoTime">--</strong></div>
+          <div class="diag-row">
+            <span>Kualitas WiFi</span>
+            <span>
+              <span class="wifi-bars" id="wifiBars"><i></i><i></i><i></i><i></i></span>
+              <strong id="infoRssi">--</strong>
+            </span>
+          </div>
+          <div class="diag-row"><span>Resolusi ADC LDR</span><strong id="infoLdrDetail">--</strong></div>
+
+          <div style="margin-top: 14px;">
+            <span class="card-title" style="font-size: 0.72rem;">Daftar Perangkat</span>
+            <div id="deviceList"><div style="color:var(--muted);font-size:0.82rem;margin-top:6px;">Belum ada perangkat terhubung.</div></div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div class="card">
-        <div class="card-label">Informasi</div>
-        <div class="info-list">
-          <div class="info-item"><span>Alat</span><strong id="infoDevice">--</strong></div>
-          <div class="info-item"><span>Update terakhir</span><strong id="infoTime">--</strong></div>
-          <div class="info-item"><span>Sinyal WiFi</span><strong id="infoRssi">--</strong></div>
-          <div class="info-item"><span>Kondisi Suhu</span><span id="infoCond" class="pill">--</span></div>
-          <div class="info-item"><span>Cahaya / ADC</span><strong id="infoLdrDetail">--</strong></div>
-          <div class="info-item"><span>Jumlah data</span><strong id="infoCount">0</strong></div>
-        </div>
-      </div>
-    </div>
+      <!-- Right Column: Multi-Series Chart & Summary -->
+      <section class="right-stack">
+        <div class="card">
+          <div class="chart-header">
+            <div>
+              <div class="card-title" id="chartTitle">Tren Historis 24 Jam Terakhir</div>
+              <div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">Klik label sensor untuk menyembunyikan/menampilkan kurva</div>
+            </div>
+            <div class="legend-toggles">
+              <button class="leg-btn" onclick="toggleSeries('suhu', this)"><span class="leg-dot" style="background:var(--temp)"></span>Suhu (&deg;C)</button>
+              <button class="leg-btn" onclick="toggleSeries('kelembapan', this)"><span class="leg-dot" style="background:var(--hum)"></span>Kelembapan (%)</button>
+              <button class="leg-btn" onclick="toggleSeries('cahaya', this)"><span class="leg-dot" style="background:var(--light)"></span>Cahaya (%)</button>
+            </div>
+          </div>
 
-    <div class="grid-bottom">
-      <div class="card">
-        <div class="chart-head">
-          <div class="card-label" id="chartTitle" style="margin-bottom:0;">Grafik 24 Jam Terakhir</div>
-          <div class="legend">
-            <span><i class="leg-box" style="background:#f97316;"></i>Suhu (&deg;C)</span>
-            <span><i class="leg-box" style="background:#38bdf8;"></i>Kelembapan (%)</span>
-            <span><i class="leg-box" style="background:#facc15;"></i>Cahaya (%)</span>
+          <div class="canvas-container">
+            <canvas id="historyChart"></canvas>
+            <div class="tooltip" id="chartTooltip"></div>
           </div>
         </div>
-        <canvas id="historyChart"></canvas>
-      </div>
-      <div class="card">
-        <div class="card-label">Status Alat</div>
-        <div id="deviceList"><div style="color:var(--muted);font-size:0.85rem;">Belum ada data alat.</div></div>
-      </div>
-    </div>
+
+        <div class="summary-strip">
+          <div class="strip-item">
+            <span>Sampel Data (Rentang Waktu)</span>
+            <strong id="infoCount">0 titik</strong>
+          </div>
+          <div class="strip-item">
+            <span>Interval Refresh Dashboard</span>
+            <strong>3.0 detik (Realtime)</strong>
+          </div>
+          <div class="strip-item">
+            <span>Database Endpoint</span>
+            <strong>Firebase RTDB (SG)</strong>
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
 
   <script>
@@ -160,104 +394,228 @@
 
     let selectedHours = 24;
     let cachedDevices = {};
+    let currentChartPoints = [];
+    let visibleSeries = { suhu: true, kelembapan: true, cahaya: true };
 
     setInterval(() => {
       document.getElementById('liveClock').textContent = new Date().toLocaleTimeString('id-ID');
     }, 1000);
 
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        root.removeAttribute('data-theme');
+        document.getElementById('themeBtn').textContent = 'Mode Gelap';
+      } else {
+        root.setAttribute('data-theme', 'dark');
+        document.getElementById('themeBtn').textContent = 'Mode Terang';
+      }
+      drawChart(currentChartPoints);
+    }
+
     function setHours(h, btn) {
       selectedHours = h;
-      document.querySelectorAll('.btn-filter').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       const label = h === 168 ? '7 Hari' : h + ' Jam';
-      document.getElementById('chartTitle').textContent = 'Grafik ' + label + ' Terakhir';
+      document.getElementById('chartTitle').textContent = 'Tren Historis ' + label + ' Terakhir';
       renderDashboard();
     }
 
-    function setGauge(elId, pct) {
-      const clamped = Math.max(0, Math.min(100, pct));
-      document.getElementById(elId).style.strokeDashoffset = 283 - (283 * clamped) / 100;
+    function toggleSeries(key, btn) {
+      visibleSeries[key] = !visibleSeries[key];
+      btn.classList.toggle('muted', !visibleSeries[key]);
+      drawChart(currentChartPoints);
     }
 
-    function formatRssi(rssi) {
-      if (rssi >= -55) return rssi + ' dBm (Sangat baik)';
-      if (rssi >= -70) return rssi + ' dBm (Baik)';
-      return rssi + ' dBm (Lemah)';
+    function selectNode(id) {
+      document.getElementById('deviceSelect').value = id;
+      renderDashboard();
+    }
+
+    function setRing(elId, pct) {
+      const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+      const circumference = 163.4;
+      document.getElementById(elId).style.strokeDashoffset = circumference - (circumference * clamped) / 100;
+    }
+
+    function updateWifiVisual(rssi) {
+      const bars = document.getElementById('wifiBars');
+      bars.className = 'wifi-bars';
+      if (rssi === null || rssi === undefined || isNaN(rssi)) {
+        document.getElementById('infoRssi').textContent = '--';
+        return;
+      }
+      let lvl = 'lvl-1';
+      if (rssi >= -55) lvl = 'lvl-4';
+      else if (rssi >= -67) lvl = 'lvl-3';
+      else if (rssi >= -78) lvl = 'lvl-2';
+      bars.classList.add(lvl);
+      document.getElementById('infoRssi').textContent = `${rssi} dBm`;
     }
 
     function formatDateTime(ts) {
+      if (!ts) return '--';
       const d = new Date(ts);
       const pad = n => String(n).padStart(2, '0');
-      return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} \u2022 ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} (${pad(d.getDate())}/${pad(d.getMonth()+1)})`;
     }
 
     function formatShortTime(ts) {
+      if (!ts) return '--';
       const d = new Date(ts);
       const pad = n => String(n).padStart(2, '0');
-      return `${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      return `${pad(d.getDate())}/${pad(d.getMonth()+1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
-    function drawLine(ctx, points, key, color, padL, padT, stepX, plotH) {
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      let started = false;
+    function getCssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function drawSeries(ctx, points, key, color, padL, padT, stepX, plotH) {
+      if (!visibleSeries[key]) return;
+      const coords = [];
       points.forEach((p, idx) => {
         const val = p[key];
-        if (val === null || val === undefined || isNaN(val)) {
-          started = false;
-          return;
+        if (val !== null && val !== undefined && !isNaN(val)) {
+          const x = padL + idx * stepX;
+          const y = padT + plotH - (Math.min(100, Math.max(0, Number(val))) / 100) * plotH;
+          coords.push({ x, y });
         }
-        const x = padL + idx * stepX;
-        const y = padT + plotH - (Math.min(100, Math.max(0, val)) / 100) * plotH;
-        if (!started) { ctx.moveTo(x, y); started = true; }
-        else { ctx.lineTo(x, y); }
       });
+      if (!coords.length) return;
+
+      // Area gradient fill
+      const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+      grad.addColorStop(0, color + '33');
+      grad.addColorStop(1, color + '00');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(coords[0].x, padT + plotH);
+      coords.forEach(c => ctx.lineTo(c.x, c.y));
+      ctx.lineTo(coords[coords.length - 1].x, padT + plotH);
+      ctx.closePath();
+      ctx.fill();
+
+      // Line stroke
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      coords.forEach((c, i) => i === 0 ? ctx.moveTo(c.x, c.y) : ctx.lineTo(c.x, c.y));
       ctx.stroke();
     }
 
-    function drawChart(points) {
+    function drawChart(points, hoverIdx = -1) {
+      currentChartPoints = points;
       const canvas = document.getElementById('historyChart');
       const dpr = window.devicePixelRatio || 1;
-      const w = canvas.clientWidth || 600, h = 240;
-      canvas.width = w * dpr; canvas.height = h * dpr;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = rect.width || 650, h = rect.height || 340;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+
       const ctx = canvas.getContext('2d');
       ctx.scale(dpr, dpr);
-      const padL = 36, padR = 16, padT = 16, padB = 26;
+
+      const padL = 38, padR = 16, padT = 18, padB = 28;
       const plotW = w - padL - padR, plotH = h - padT - padB;
       ctx.clearRect(0, 0, w, h);
-      ctx.font = '11px system-ui, sans-serif';
-      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+
+      const gridColor = getCssVar('--grid-line');
+      const mutedColor = getCssVar('--muted');
+      ctx.font = '11px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
 
       for (let i = 0; i <= 4; i++) {
         const val = i * 25;
         const y = padT + plotH - (plotH * i) / 4;
-        ctx.strokeStyle = '#23304a'; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
-        ctx.fillStyle = '#94a3b8'; ctx.fillText(val, padL - 6, y);
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+        ctx.fillStyle = mutedColor;
+        ctx.fillText(val, padL - 8, y);
       }
 
       if (!points || !points.length) return;
       const n = points.length;
-      const stepX = n > 1 ? plotW / (n - 1) : 0;
+      const stepX = n > 1 ? plotW / (n - 1) : plotW / 2;
 
-      drawLine(ctx, points, 'suhu', '#f97316', padL, padT, stepX, plotH);
-      drawLine(ctx, points, 'kelembapan', '#38bdf8', padL, padT, stepX, plotH);
-      drawLine(ctx, points, 'cahaya', '#facc15', padL, padT, stepX, plotH);
+      drawSeries(ctx, points, 'suhu', getCssVar('--temp'), padL, padT, stepX, plotH);
+      drawSeries(ctx, points, 'kelembapan', getCssVar('--hum'), padL, padT, stepX, plotH);
+      drawSeries(ctx, points, 'cahaya', getCssVar('--light'), padL, padT, stepX, plotH);
 
-      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      // X-Axis time labels
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
       points.forEach((p, idx) => {
         if (n <= 6 || idx % Math.ceil(n / 6) === 0 || idx === n - 1) {
           const d = new Date(p.ts);
-          const lbl = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
-          ctx.fillStyle = '#94a3b8';
-          ctx.fillText(lbl, padL + idx * stepX, padT + plotH + 8);
+          const lbl = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+          ctx.fillStyle = mutedColor;
+          ctx.fillText(lbl, padL + idx * stepX, padT + plotH + 9);
         }
       });
+
+      // Hover crosshair
+      if (hoverIdx >= 0 && hoverIdx < n) {
+        const hx = padL + hoverIdx * stepX;
+        ctx.strokeStyle = mutedColor;
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(hx, padT);
+        ctx.lineTo(hx, padT + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
     }
 
+    // Interactive Tooltip Listener
+    const chartCanvas = document.getElementById('historyChart');
+    const tooltipEl = document.getElementById('chartTooltip');
+
+    chartCanvas.addEventListener('mousemove', (e) => {
+      if (!currentChartPoints.length) return;
+      const rect = chartCanvas.getBoundingClientRect();
+      const padL = 38, padR = 16;
+      const plotW = rect.width - padL - padR;
+      const relX = Math.max(0, Math.min(plotW, e.clientX - rect.left - padL));
+      const n = currentChartPoints.length;
+      const idx = n > 1 ? Math.round((relX / plotW) * (n - 1)) : 0;
+      const pt = currentChartPoints[idx];
+
+      drawChart(currentChartPoints, idx);
+
+      const tStr = pt.suhu !== undefined && pt.suhu !== null ? `${Number(pt.suhu).toFixed(1)} °C` : '--';
+      const hStr = pt.kelembapan !== undefined && pt.kelembapan !== null ? `${Number(pt.kelembapan).toFixed(1)} %` : '--';
+      const lStr = pt.cahaya !== undefined && pt.cahaya !== null ? `${pt.cahaya} %` : '--';
+
+      tooltipEl.innerHTML = `
+        <div class="tooltip-time">${formatShortTime(pt.ts)}</div>
+        <div class="tooltip-item"><span style="color:var(--temp)">Suhu</span><strong>${tStr}</strong></div>
+        <div class="tooltip-item"><span style="color:var(--hum)">Kelembapan</span><strong>${hStr}</strong></div>
+        <div class="tooltip-item"><span style="color:var(--light)">Cahaya</span><strong>${lStr}</strong></div>
+      `;
+      tooltipEl.style.display = 'block';
+      const leftPos = (e.clientX - rect.left + 170 > rect.width) ? (e.clientX - rect.left - 165) : (e.clientX - rect.left + 14);
+      tooltipEl.style.left = `${Math.max(8, leftPos)}px`;
+      tooltipEl.style.top = `24px`;
+    });
+
+    chartCanvas.addEventListener('mouseleave', () => {
+      tooltipEl.style.display = 'none';
+      drawChart(currentChartPoints, -1);
+    });
+
+    window.addEventListener('resize', () => drawChart(currentChartPoints));
+
     function updateStatGroup(arr, minId, avgId, maxId, suffix, decimals) {
-      const valid = arr.filter(v => v !== null && v !== undefined && !isNaN(v));
+      const valid = arr.filter(v => v !== null && v !== undefined && !isNaN(v)).map(Number);
       if (!valid.length) {
         document.getElementById(minId).textContent = '--';
         document.getElementById(avgId).textContent = '--';
@@ -276,15 +634,19 @@
       const devIds = Object.keys(cachedDevices);
       const sel = document.getElementById('deviceSelect');
       const curVal = sel.value;
-      sel.innerHTML = '<option value="ALL">Semua alat</option>' + devIds.map(id => `<option value="${id}">${id}</option>`).join('');
+      sel.innerHTML = '<option value="ALL">Semua Node</option>' + devIds.map(id => `<option value="${id}">${id}</option>`).join('');
       if (devIds.includes(curVal)) sel.value = curVal;
 
       const now = Date.now();
       document.getElementById('deviceList').innerHTML = devIds.length ? devIds.map(id => {
         const lat = cachedDevices[id].latest;
         const isOn = lat && (now - lat.ts <= 25000);
-        return `<div class="dev-item"><span><i class="dot ${isOn ? 'online' : ''}" style="margin-right:8px;"></i><strong>${id}</strong></span><span style="color:var(--muted);">${lat ? formatShortTime(lat.ts) : '--'}</span></div>`;
-      }).join('') : '<div style="color:var(--muted);font-size:0.85rem;">Belum ada data alat.</div>';
+        return `
+          <div class="node-chip" onclick="selectNode('${id}')">
+            <span><i class="node-dot ${isOn ? 'on' : ''}"></i><strong>${id}</strong></span>
+            <span style="color:var(--muted);font-size:0.78rem;">${lat ? formatShortTime(lat.ts) : 'No data'}</span>
+          </div>`;
+      }).join('') : '<div style="color:var(--muted);font-size:0.82rem;margin-top:6px;">Belum ada perangkat terhubung.</div>';
 
       const targetIds = sel.value === 'ALL' ? devIds : (cachedDevices[sel.value] ? [sel.value] : []);
       let latestEntry = null, latestDevId = '--';
@@ -306,47 +668,50 @@
 
       allLogs.sort((a, b) => a.ts - b.ts);
 
-      const dot = document.getElementById('statusDot');
+      const pill = document.getElementById('statusPill');
       const stTxt = document.getElementById('statusText');
       if (latestEntry && (now - latestEntry.ts <= 25000)) {
-        dot.classList.add('online');
-        stTxt.textContent = 'ONLINE (aktif)';
-        stTxt.style.color = '#22c55e';
+        pill.classList.add('online');
+        stTxt.textContent = 'ONLINE';
       } else {
-        dot.classList.remove('online');
-        stTxt.textContent = 'OFFLINE (tidak ada data baru)';
-        stTxt.style.color = '#ef4444';
+        pill.classList.remove('online');
+        stTxt.textContent = 'OFFLINE';
       }
 
       if (latestEntry) {
-        const hasTemp = latestEntry.suhu !== null && latestEntry.suhu !== undefined;
-        const hasHum = latestEntry.kelembapan !== null && latestEntry.kelembapan !== undefined;
+        const hasTemp = latestEntry.suhu !== null && latestEntry.suhu !== undefined && !isNaN(latestEntry.suhu);
+        const hasHum = latestEntry.kelembapan !== null && latestEntry.kelembapan !== undefined && !isNaN(latestEntry.kelembapan);
+        const hasLight = latestEntry.cahaya !== null && latestEntry.cahaya !== undefined && !isNaN(latestEntry.cahaya);
 
         document.getElementById('valTemp').textContent = hasTemp ? Number(latestEntry.suhu).toFixed(1) : '--';
-        setGauge('arcTemp', hasTemp ? (latestEntry.suhu / 50) * 100 : 0);
+        const tempPct = hasTemp ? Math.max(0, Math.min(100, (Number(latestEntry.suhu) / 50) * 100)) : 0;
+        document.getElementById('markerTemp').style.left = `${tempPct}%`;
 
         document.getElementById('valHum').textContent = hasHum ? Number(latestEntry.kelembapan).toFixed(1) : '--';
-        setGauge('arcHum', hasHum ? latestEntry.kelembapan : 0);
+        setRing('ringHum', hasHum ? latestEntry.kelembapan : 0);
 
-        document.getElementById('valLight').textContent = latestEntry.cahaya;
-        setGauge('arcLight', latestEntry.cahaya);
+        document.getElementById('valLight').textContent = hasLight ? latestEntry.cahaya : '--';
+        setRing('ringLight', hasLight ? latestEntry.cahaya : 0);
 
         document.getElementById('infoDevice').textContent = latestDevId;
         document.getElementById('infoTime').textContent = formatDateTime(latestEntry.ts);
-        document.getElementById('infoRssi').textContent = formatRssi(latestEntry.rssi);
-        document.getElementById('infoLdrDetail').textContent = `${latestEntry.cahaya}% (ADC: ${latestEntry.raw_adc})`;
+        updateWifiVisual(latestEntry.rssi);
+
+        const lightStr = hasLight ? `${latestEntry.cahaya}%` : '--';
+        const adcStr = (latestEntry.raw_adc !== null && latestEntry.raw_adc !== undefined) ? latestEntry.raw_adc : '--';
+        document.getElementById('infoLdrDetail').textContent = `${lightStr} (ADC: ${adcStr})`;
 
         const condEl = document.getElementById('infoCond');
-        if (!hasTemp) { condEl.textContent = 'DHT22 Belum Pasang'; condEl.className = 'pill dark'; }
-        else if (latestEntry.suhu > 30) { condEl.textContent = 'Panas'; condEl.className = 'pill warn'; }
-        else if (latestEntry.suhu < 22) { condEl.textContent = 'Dingin'; condEl.className = 'pill'; }
-        else { condEl.textContent = 'Normal'; condEl.className = 'pill'; }
+        if (!hasTemp) { condEl.textContent = 'DHT22 Belum Pasang'; condEl.className = 'badge off'; }
+        else if (latestEntry.suhu > 30) { condEl.textContent = 'Suhu Tinggi'; condEl.className = 'badge warn'; }
+        else if (latestEntry.suhu < 22) { condEl.textContent = 'Suhu Sejuk'; condEl.className = 'badge cold'; }
+        else { condEl.textContent = 'Kondisi Normal'; condEl.className = 'badge'; }
       }
 
       updateStatGroup(allLogs.map(x => x.suhu), 'minTemp', 'avgTemp', 'maxTemp', '°', 1);
       updateStatGroup(allLogs.map(x => x.kelembapan), 'minHum', 'avgHum', 'maxHum', '%', 1);
       updateStatGroup(allLogs.map(x => x.cahaya), 'minLight', 'avgLight', 'maxLight', '%', 0);
-      document.getElementById('infoCount').textContent = allLogs.length;
+      document.getElementById('infoCount').textContent = `${allLogs.length} titik`;
 
       drawChart(allLogs.slice(-60));
     }
@@ -367,4 +732,4 @@
     setInterval(fetchFirebase, 3000);
   </script>
 </body>
-</html>  
+</html>
