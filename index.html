@@ -6,454 +6,586 @@
   <title>Telemetry Lingkungan IoT — ESP32</title>
   <style>
     :root {
-      --bg: #f4f6f9;
-      --surface: #ffffff;
-      --surface-alt: #f8fafc;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-      --temp: #e11d48;
-      --temp-soft: rgba(225, 29, 72, 0.12);
-      --hum: #0891b2;
-      --hum-soft: rgba(8, 145, 178, 0.12);
-      --light: #d97706;
-      --light-soft: rgba(217, 119, 6, 0.14);
-      --ok: #059669;
-      --ok-soft: rgba(5, 150, 105, 0.12);
-      --bad: #dc2626;
-      --bad-soft: rgba(220, 38, 38, 0.12);
-      --grid-line: #e2e8f0;
-      --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+      --bg: #f4f6f9; --surface: #ffffff; --surface-alt: #f8fafc;
+      --border: #e2e8f0; --text: #0f172a; --muted: #64748b;
+      --accent: #0284c7; --accent-soft: rgba(2, 132, 199, 0.12);
+      --temp: #e11d48; --temp-soft: rgba(225, 29, 72, 0.12);
+      --hum: #0891b2; --light: #d97706;
+      --ok: #059669; --ok-soft: rgba(5, 150, 105, 0.12);
+      --warn: #d97706; --warn-soft: rgba(217, 119, 6, 0.14);
+      --bad: #dc2626; --bad-soft: rgba(220, 38, 38, 0.12);
+      --grid-line: #e2e8f0; --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
     }
-
     [data-theme="dark"] {
-      --bg: #090d16;
-      --surface: #111827;
-      --surface-alt: #182234;
-      --border: #1f2937;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --temp: #fb7185;
-      --temp-soft: rgba(251, 113, 133, 0.15);
-      --hum: #22d3ee;
-      --hum-soft: rgba(34, 211, 238, 0.15);
-      --light: #fbbf24;
-      --light-soft: rgba(251, 191, 36, 0.15);
-      --ok: #34d399;
-      --ok-soft: rgba(52, 211, 153, 0.15);
-      --bad: #f87171;
-      --bad-soft: rgba(248, 113, 113, 0.15);
-      --grid-line: #1f2937;
-      --shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.35);
+      --bg: #090d16; --surface: #111827; --surface-alt: #182234;
+      --border: #1f2937; --text: #f8fafc; --muted: #94a3b8;
+      --accent: #38bdf8; --accent-soft: rgba(56, 189, 248, 0.15);
+      --temp: #fb7185; --temp-soft: rgba(251, 113, 133, 0.15);
+      --hum: #22d3ee; --light: #fbbf24;
+      --ok: #34d399; --ok-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24; --warn-soft: rgba(251, 191, 36, 0.15);
+      --bad: #f87171; --bad-soft: rgba(248, 113, 113, 0.15);
+      --grid-line: #1f2937; --shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.35);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); transition: background 0.25s, color 0.25s; }
+    body { background: var(--bg); color: var(--text); transition: background 0.2s, color 0.2s; }
+    .container { max-width: 1320px; margin: 0 auto; padding: 18px; }
 
-    .container { max-width: 1320px; margin: 0 auto; padding: 20px; }
-
-    /* Header Bar */
     .header {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px 22px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      box-shadow: var(--shadow);
-      margin-bottom: 20px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px 20px; display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 14px; box-shadow: var(--shadow); margin-bottom: 14px;
     }
-    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
     .brand-icon {
-      width: 42px; height: 42px; border-radius: 12px;
-      background: linear-gradient(135deg, #0f172a, #334155);
-      color: #fff; display: grid; place-items: center;
-      font-weight: 800; font-size: 0.95rem; letter-spacing: 0.5px;
+      width: 40px; height: 40px; border-radius: 11px;
+      background: linear-gradient(135deg, #0f172a, #334155); color: #fff;
+      display: grid; place-items: center; font-weight: 800; font-size: 0.9rem;
     }
     [data-theme="dark"] .brand-icon { background: linear-gradient(135deg, #0891b2, #0284c7); }
-    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.2px; }
-    .brand span { font-size: 0.8rem; color: var(--muted); display: block; margin-top: 2px; }
+    .brand h1 { font-size: 1.1rem; font-weight: 700; }
+    .brand span { font-size: 0.78rem; color: var(--muted); display: block; }
 
-    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-    select, .btn-theme {
-      background: var(--surface-alt); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 8px 12px; font-size: 0.84rem; font-weight: 500; cursor: pointer;
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    select, input, .btn {
+      background: var(--surface-alt); color: var(--text); border: 1px solid var(--border);
+      border-radius: 9px; padding: 7px 11px; font-size: 0.83rem;
     }
-    .segmented {
-      display: inline-flex; background: var(--surface-alt);
-      border: 1px solid var(--border); border-radius: 10px; padding: 3px;
-    }
+    .btn { cursor: pointer; font-weight: 600; transition: 0.15s; }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    [data-theme="dark"] .btn-primary { color: #090d16; }
+
+    .segmented { display: inline-flex; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 9px; padding: 3px; }
     .seg-btn {
       border: none; background: transparent; color: var(--muted);
-      padding: 5px 11px; border-radius: 7px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+      padding: 5px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
     }
     .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
 
     .status-pill {
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 7px 13px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+      border-radius: 999px; font-size: 0.78rem; font-weight: 700;
       background: var(--bad-soft); color: var(--bad);
     }
     .status-pill.online { background: var(--ok-soft); color: var(--ok); }
     .pulse { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
     .status-pill.online .pulse { animation: ping 1.6s infinite; }
-    @keyframes ping { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.35); } }
+    @keyframes ping { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(1.3); } }
 
     .clock-box {
-      font-variant-numeric: tabular-nums; font-weight: 700; font-size: 0.92rem;
-      padding: 7px 12px; border-radius: 10px; background: var(--surface-alt); border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums; font-weight: 700; font-size: 0.88rem;
+      padding: 6px 11px; border-radius: 9px; background: var(--surface-alt); border: 1px solid var(--border);
     }
 
-    /* Bento Main Grid */
-    .bento { display: grid; grid-template-columns: 410px 1fr; gap: 20px; align-items: start; }
-    @media (max-width: 980px) { .bento { grid-template-columns: 1fr; } }
+    /* Tabs */
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      padding: 9px 15px; border-radius: 11px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    [data-theme="dark"] .tab-btn.active { color: #090d16; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
 
-    .left-stack, .right-stack { display: flex; flex-direction: column; gap: 18px; }
+    /* Bento Grid */
+    .bento { display: grid; grid-template-columns: 400px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 980px) { .bento { grid-template-columns: 1fr; } }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 20px; box-shadow: var(--shadow);
+      border-radius: 15px; padding: 18px; box-shadow: var(--shadow);
     }
-    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .card-title { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    .card-title { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); }
 
-    /* Hero Temperature Card */
-    .temp-hero { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
-    .temp-number { font-size: 3rem; font-weight: 800; letter-spacing: -1.5px; line-height: 1; color: var(--temp); }
-    .temp-unit { font-size: 1.1rem; font-weight: 600; color: var(--muted); margin-left: 4px; }
-    .badge { padding: 4px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 700; background: var(--ok-soft); color: var(--ok); }
-    .badge.warn { background: var(--temp-soft); color: var(--temp); }
-    .badge.cold { background: var(--hum-soft); color: var(--hum); }
+    .temp-number { font-size: 2.8rem; font-weight: 800; letter-spacing: -1.5px; color: var(--temp); line-height: 1; }
+    .temp-unit { font-size: 1.05rem; color: var(--muted); margin-left: 4px; font-weight: 600; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: var(--ok-soft); color: var(--ok); }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); }
+    .badge.bad { background: var(--bad-soft); color: var(--bad); }
     .badge.off { background: var(--surface-alt); color: var(--muted); }
 
-    .spectrum-wrap { margin: 14px 0 16px; }
+    .spectrum-wrap { margin: 14px 0; }
     .spectrum-bar {
       height: 10px; border-radius: 999px; position: relative;
       background: linear-gradient(90deg, #38bdf8 0%, #22c55e 45%, #f59e0b 72%, #e11d48 100%);
     }
     .spectrum-marker {
       position: absolute; top: -4px; width: 18px; height: 18px; border-radius: 50%;
-      background: var(--surface); border: 4px solid var(--temp);
-      transform: translateX(-50%); transition: left 0.4s ease; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      background: var(--surface); border: 4px solid var(--temp); transform: translateX(-50%); transition: left 0.35s;
     }
-    .spectrum-scale { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); margin-top: 6px; }
+    .spectrum-setpoint {
+      position: absolute; top: -6px; width: 3px; height: 22px; background: var(--text);
+      border-radius: 2px; transform: translateX(-50%);
+    }
+    .spectrum-scale { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--muted); margin-top: 6px; }
 
     .mini-stats {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-      background: var(--surface-alt); border-radius: 12px; padding: 10px; text-align: center;
+      background: var(--surface-alt); border-radius: 10px; padding: 9px; text-align: center;
     }
-    .mini-stats span { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 2px; }
-    .mini-stats strong { font-size: 0.88rem; font-weight: 700; }
+    .mini-stats span { display: block; font-size: 0.7rem; color: var(--muted); }
+    .mini-stats strong { font-size: 0.85rem; }
 
-    /* Dual Ring Cards */
-    .dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     @media (max-width: 460px) { .dual-grid { grid-template-columns: 1fr; } }
-    .ring-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
-    .ring-box { position: relative; width: 64px; height: 64px; flex-shrink: 0; }
-    .ring-box svg { transform: rotate(-90deg); width: 64px; height: 64px; }
-    .ring-val { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.5px; }
-    .ring-sub { font-size: 0.75rem; color: var(--muted); }
+    .ring-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .ring-box { width: 58px; height: 58px; flex-shrink: 0; }
+    .ring-box svg { transform: rotate(-90deg); width: 58px; height: 58px; }
+    .ring-val { font-size: 1.55rem; font-weight: 800; line-height: 1.1; }
+    .ring-sub { font-size: 0.72rem; color: var(--muted); }
 
-    /* Diagnostics & Device List */
     .diag-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 0.84rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.82rem;
     }
     .diag-row:last-child { border-bottom: none; }
-    .diag-row span:first-child { color: var(--muted); }
+    .diag-row > span:first-child { color: var(--muted); }
 
-    .wifi-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 13px; margin-right: 6px; }
-    .wifi-bars i { width: 3px; background: var(--border); border-radius: 1px; display: block; }
-    .wifi-bars i:nth-child(1) { height: 4px; }
-    .wifi-bars i:nth-child(2) { height: 7px; }
-    .wifi-bars i:nth-child(3) { height: 10px; }
-    .wifi-bars i:nth-child(4) { height: 13px; }
-    .wifi-bars.lvl-1 i:nth-child(1),
-    .wifi-bars.lvl-2 i:nth-child(-n+2),
-    .wifi-bars.lvl-3 i:nth-child(-n+3),
-    .wifi-bars.lvl-4 i { background: var(--ok); }
+    .led-dot {
+      width: 11px; height: 11px; border-radius: 50%; display: inline-block;
+      background: var(--muted); margin-right: 6px; vertical-align: middle;
+    }
+    .led-dot.on { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
 
     .node-chip {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 12px; border-radius: 10px; background: var(--surface-alt);
-      border: 1px solid var(--border); margin-top: 8px; cursor: pointer; font-size: 0.84rem;
+      display: flex; justify-content: space-between; align-items: center; width: 100%;
+      padding: 9px 11px; border-radius: 10px; background: var(--surface-alt);
+      border: 1px solid var(--border); margin-top: 7px; cursor: pointer; font-size: 0.82rem; color: var(--text);
     }
-    .node-chip:hover { border-color: var(--hum); }
-    .node-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--bad); display: inline-block; margin-right: 8px; }
+    .node-chip:hover { border-color: var(--accent); }
+    .node-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--bad); display: inline-block; margin-right: 7px; }
     .node-dot.on { background: var(--ok); }
 
-    /* Chart Section */
-    .chart-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
-    .legend-toggles { display: flex; flex-wrap: wrap; gap: 8px; }
+    /* Chart */
+    .chart-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .legend-toggles { display: flex; flex-wrap: wrap; gap: 6px; }
     .leg-btn {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
-      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
-      cursor: pointer; transition: opacity 0.2s;
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+      border-radius: 999px; font-size: 0.76rem; font-weight: 600; border: 1px solid var(--border);
+      background: var(--surface-alt); color: var(--text); cursor: pointer;
     }
     .leg-btn.muted { opacity: 0.4; }
-    .leg-dot { width: 9px; height: 9px; border-radius: 50%; }
-
-    .canvas-container { position: relative; width: 100%; height: 295px; }
+    .leg-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .canvas-container { position: relative; width: 100%; height: 290px; }
     canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
     .tooltip {
       position: absolute; pointer-events: none; display: none;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px 12px; font-size: 0.78rem;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 10; min-width: 155px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 11px; font-size: 0.76rem; box-shadow: 0 10px 25px rgba(0,0,0,0.16); z-index: 10; min-width: 145px;
     }
-    .tooltip-time { font-weight: 700; margin-bottom: 5px; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
     .tooltip-item { display: flex; justify-content: space-between; gap: 12px; margin-top: 3px; }
 
-    .summary-strip {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
-    }
-    @media (max-width: 600px) { .summary-strip { grid-template-columns: 1fr; } }
-    .strip-item {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px 18px; box-shadow: var(--shadow);
-    }
-    .strip-item span { font-size: 0.76rem; color: var(--muted); display: block; }
-    .strip-item strong { font-size: 1.08rem; font-weight: 700; margin-top: 3px; display: block; }
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
 
-    /* Recent Data Table & CSV Button */
-    .btn-export {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: var(--surface-alt); color: var(--text);
-      border: 1px solid var(--border); border-radius: 8px;
-      padding: 6px 12px; font-size: 0.78rem; font-weight: 600;
-      cursor: pointer; transition: border-color 0.2s, background 0.2s;
+    /* Forms */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field label { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .resp-box {
+      margin-top: 12px; padding: 11px 13px; border-radius: 10px; font-family: ui-monospace, monospace;
+      font-size: 0.8rem; background: var(--surface-alt); border: 1px solid var(--border); white-space: pre-wrap; word-break: break-word;
     }
-    .btn-export:hover { border-color: var(--hum); background: var(--hum-soft); }
+    .note-box {
+      background: var(--accent-soft); border-left: 4px solid var(--accent);
+      padding: 12px 14px; border-radius: 8px; font-size: 0.82rem; line-height: 1.5; margin-top: 10px;
+    }
 
-    .table-wrap { width: 100%; overflow-x: auto; }
-    .log-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; text-align: left; }
-    .log-table th {
-      color: var(--muted); font-weight: 600; font-size: 0.73rem; text-transform: uppercase;
-      letter-spacing: 0.4px; padding: 8px 10px; border-bottom: 1px solid var(--border);
-      background: var(--surface-alt);
+    /* Team cards */
+    .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; margin-top: 12px; }
+    .member-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .member-row:last-child { border-bottom: none; }
+    .avatar {
+      width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+      background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 800; font-size: 0.8rem;
     }
-    .log-table td {
-      padding: 9px 10px; border-bottom: 1px solid var(--border);
-      font-variant-numeric: tabular-nums; white-space: nowrap;
-    }
-    .log-table tr:last-child td { border-bottom: none; }
-    .log-table tbody tr:hover { background: var(--surface-alt); }
   </style>
 </head>
 <body>
   <div class="container">
-    <!-- Top Navigation & Controls -->
     <header class="header">
       <div class="brand">
         <div class="brand-icon">IoT</div>
         <div>
           <h1>Environmental Telemetry</h1>
-          <span>ESP32 Node &bull; DHT22 &amp; LDR Sensor Stream</span>
+          <span>ESP32 &bull; DHT22 (D4) &bull; LDR (D34) &bull; LED (D26) &bull; Firebase</span>
         </div>
       </div>
 
       <div class="controls">
-        <select id="deviceSelect" onchange="renderDashboard()">
+        <select id="deviceSelect" onchange="renderAll()">
           <option value="ALL">Semua Node</option>
         </select>
 
-        <div class="segmented">
+        <div class="segmented" id="hourBtns">
           <button class="seg-btn" onclick="setHours(1, this)">1J</button>
           <button class="seg-btn" onclick="setHours(6, this)">6J</button>
           <button class="seg-btn active" onclick="setHours(24, this)">24J</button>
           <button class="seg-btn" onclick="setHours(168, this)">7H</button>
         </div>
 
-        <div class="status-pill" id="statusPill">
-          <span class="pulse"></span>
-          <span id="statusText">OFFLINE</span>
-        </div>
-
-        <button class="btn-theme" onclick="toggleTheme()" id="themeBtn" title="Ganti Tema">Mode Gelap</button>
+        <div class="status-pill" id="statusPill"><span class="pulse"></span><span id="statusText">OFFLINE</span></div>
+        <button class="btn" onclick="toggleTheme()" id="themeBtn">Mode Gelap</button>
         <div class="clock-box" id="liveClock">--:--:--</div>
       </div>
     </header>
 
-    <!-- Bento Grid -->
-    <main class="bento">
-      <!-- Left Column: Live Readings & Hardware Health -->
-      <section class="left-stack">
-        <!-- Temperature Hero Card -->
-        <div class="card">
-          <div class="card-top">
-            <span class="card-title">Suhu Ruangan (DHT22)</span>
-            <span class="badge off" id="infoCond">Menunggu Data</span>
-          </div>
-          <div class="temp-hero">
+    <nav class="nav-tabs">
+      <button class="tab-btn active" onclick="openTab('tabDash', this)">Dashboard</button>
+      <button class="tab-btn" onclick="openTab('tabAtur', this)">Atur &amp; Kontrol</button>
+      <button class="tab-btn" onclick="openTab('tabRekap', this)">Rekap &amp; CSV</button>
+      <button class="tab-btn" onclick="openTab('tabTim', this)">Tim</button>
+      <button class="tab-btn" onclick="openTab('tabUji', this)">Uji Kirim (Keamanan)</button>
+    </nav>
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tabDash" class="tab-panel active">
+      <div class="bento">
+        <div class="stack">
+          <div class="card">
+            <div class="card-top">
+              <span class="card-title">Suhu Ruangan (DHT22)</span>
+              <span class="badge off" id="infoCond">Menunggu Data</span>
+            </div>
             <div><span class="temp-number" id="valTemp">--</span><span class="temp-unit">&deg;C</span></div>
-          </div>
-          <div class="spectrum-wrap">
-            <div class="spectrum-bar">
-              <div class="spectrum-marker" id="markerTemp" style="left: 0%;"></div>
-            </div>
-            <div class="spectrum-scale">
-              <span>0&deg;C</span>
-              <span>25&deg;C</span>
-              <span>50&deg;C</span>
-            </div>
-          </div>
-          <div class="mini-stats">
-            <div><span>Minimum</span><strong id="minTemp">--</strong></div>
-            <div><span>Rata-rata</span><strong id="avgTemp">--</strong></div>
-            <div><span>Maksimum</span><strong id="maxTemp">--</strong></div>
-          </div>
-        </div>
-
-        <!-- Humidity & Light Dual Cards -->
-        <div class="dual-grid">
-          <div class="card">
-            <div class="card-top"><span class="card-title">Kelembapan</span></div>
-            <div class="ring-row">
-              <div class="ring-box">
-                <svg viewBox="0 0 64 64">
-                  <circle cx="32" cy="32" r="26" fill="none" stroke="var(--border)" stroke-width="7"/>
-                  <circle id="ringHum" cx="32" cy="32" r="26" fill="none" stroke="var(--hum)" stroke-width="7" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4"/>
-                </svg>
+            <div class="spectrum-wrap">
+              <div class="spectrum-bar">
+                <div class="spectrum-setpoint" id="markerSetpoint" title="Set point LED" style="left:60%;"></div>
+                <div class="spectrum-marker" id="markerTemp" style="left:0%;"></div>
               </div>
-              <div>
-                <div class="ring-val" id="valHum" style="color:var(--hum)">--</div>
-                <div class="ring-sub">%RH Relatif</div>
-              </div>
+              <div class="spectrum-scale"><span>0&deg;C</span><span id="scaleSpLabel">SP: 30.0&deg;C</span><span>50&deg;C</span></div>
             </div>
             <div class="mini-stats">
-              <div><span>Min</span><strong id="minHum">--</strong></div>
-              <div><span>Avg</span><strong id="avgHum">--</strong></div>
-              <div><span>Max</span><strong id="maxHum">--</strong></div>
+              <div><span>Min</span><strong id="minTemp">--</strong></div>
+              <div><span>Rata&sup2;</span><strong id="avgTemp">--</strong></div>
+              <div><span>Maks</span><strong id="maxTemp">--</strong></div>
+            </div>
+          </div>
+
+          <div class="dual-grid">
+            <div class="card">
+              <div class="card-top"><span class="card-title">Kelembapan</span></div>
+              <div class="ring-row">
+                <div class="ring-box">
+                  <svg viewBox="0 0 64 64">
+                    <circle cx="32" cy="32" r="26" fill="none" stroke="var(--border)" stroke-width="7"/>
+                    <circle id="ringHum" cx="32" cy="32" r="26" fill="none" stroke="var(--hum)" stroke-width="7" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4"/>
+                  </svg>
+                </div>
+                <div><div class="ring-val" id="valHum" style="color:var(--hum)">--</div><div class="ring-sub">%RH</div></div>
+              </div>
+              <div class="mini-stats">
+                <div><span>Min</span><strong id="minHum">--</strong></div>
+                <div><span>Avg</span><strong id="avgHum">--</strong></div>
+                <div><span>Max</span><strong id="maxHum">--</strong></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-top"><span class="card-title">Cahaya (LDR)</span></div>
+              <div class="ring-row">
+                <div class="ring-box">
+                  <svg viewBox="0 0 64 64">
+                    <circle cx="32" cy="32" r="26" fill="none" stroke="var(--border)" stroke-width="7"/>
+                    <circle id="ringLight" cx="32" cy="32" r="26" fill="none" stroke="var(--light)" stroke-width="7" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4"/>
+                  </svg>
+                </div>
+                <div><div class="ring-val" id="valLight" style="color:var(--light)">--</div><div class="ring-sub">%</div></div>
+              </div>
+              <div class="mini-stats">
+                <div><span>Min</span><strong id="minLight">--</strong></div>
+                <div><span>Avg</span><strong id="avgLight">--</strong></div>
+                <div><span>Max</span><strong id="maxLight">--</strong></div>
+              </div>
             </div>
           </div>
 
           <div class="card">
-            <div class="card-top"><span class="card-title">Cahaya (LDR)</span></div>
-            <div class="ring-row">
-              <div class="ring-box">
-                <svg viewBox="0 0 64 64">
-                  <circle cx="32" cy="32" r="26" fill="none" stroke="var(--border)" stroke-width="7"/>
-                  <circle id="ringLight" cx="32" cy="32" r="26" fill="none" stroke="var(--light)" stroke-width="7" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4"/>
-                </svg>
-              </div>
+            <div class="card-top">
+              <span class="card-title">Aktuator LED &amp; Diagnostik</span>
+              <span id="ledBadge" class="badge off"><i class="led-dot" id="ledDot"></i><span id="ledText">LED --</span></span>
+            </div>
+            <div class="diag-row"><span>Node Terpilih</span><strong id="infoDevice">--</strong></div>
+            <div class="diag-row"><span>Update Terakhir</span><strong id="infoTime">--</strong></div>
+            <div class="diag-row"><span>Selisih Waktu</span><strong id="infoAgo">--</strong></div>
+            <div class="diag-row"><span>Interval (Setelan / Aktual)</span><strong id="infoInterval">--</strong></div>
+            <div class="diag-row"><span>Set Point LED (Setelan / Aktual)</span><strong id="infoSetpoint">--</strong></div>
+            <div class="diag-row"><span>Sinyal WiFi</span><strong id="infoRssi">--</strong></div>
+            <div class="diag-row"><span>Cahaya / ADC LDR</span><strong id="infoLdrDetail">--</strong></div>
+            <div class="diag-row"><span>Batas Offline</span><strong id="infoOfflineLimit">--</strong></div>
+            <div style="margin-top:12px;">
+              <span class="card-title" style="font-size:0.7rem;">Daftar Perangkat</span>
+              <div id="deviceList"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="chart-header">
               <div>
-                <div class="ring-val" id="valLight" style="color:var(--light)">--</div>
-                <div class="ring-sub">% Intensitas</div>
+                <div class="card-title" id="chartTitle">Tren Historis 24 Jam Terakhir</div>
+                <div style="font-size:0.75rem;color:var(--muted);">Klik label untuk menyembunyikan kurva &bull; Total sampel: <strong id="infoCount">0 titik</strong></div>
+              </div>
+              <div class="legend-toggles">
+                <button class="leg-btn" onclick="toggleSeries('suhu', this)"><span class="leg-dot" style="background:var(--temp)"></span>Suhu</button>
+                <button class="leg-btn" onclick="toggleSeries('kelembapan', this)"><span class="leg-dot" style="background:var(--hum)"></span>RH</button>
+                <button class="leg-btn" onclick="toggleSeries('cahaya', this)"><span class="leg-dot" style="background:var(--light)"></span>Cahaya</button>
               </div>
             </div>
-            <div class="mini-stats">
-              <div><span>Min</span><strong id="minLight">--</strong></div>
-              <div><span>Avg</span><strong id="avgLight">--</strong></div>
-              <div><span>Max</span><strong id="maxLight">--</strong></div>
+            <div class="canvas-container">
+              <canvas id="historyChart"></canvas>
+              <div class="tooltip" id="chartTooltip"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-top">
+              <span class="card-title">15 Data Terbaru</span>
+              <span style="font-size:0.74rem;color:var(--muted);">Diperbarui tiap 3 detik</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Waktu</th><th>Node</th><th>Suhu (&deg;C)</th><th>RH (%)</th><th>Cahaya (%)</th><th>LED</th><th>RSSI</th></tr>
+                </thead>
+                <tbody id="recentTableBody"><tr><td colspan="7" style="color:var(--muted);">Belum ada data.</td></tr></tbody>
+              </table>
             </div>
           </div>
         </div>
+      </div>
+    </section>
 
-        <!-- Hardware Telemetry & Active Nodes -->
+    <!-- TAB 2: ATUR & KONTROL -->
+    <section id="tabAtur" class="tab-panel">
+      <div class="grid-2">
         <div class="card">
-          <div class="card-top"><span class="card-title">Diagnostik &amp; Node Aktif</span></div>
-          <div class="diag-row"><span>Node Terpilih</span><strong id="infoDevice">--</strong></div>
-          <div class="diag-row"><span>Sinkronisasi Terakhir</span><strong id="infoTime">--</strong></div>
-          <div class="diag-row">
-            <span>Kualitas WiFi</span>
-            <span>
-              <span class="wifi-bars" id="wifiBars"><i></i><i></i><i></i><i></i></span>
-              <strong id="infoRssi">--</strong>
-            </span>
+          <div class="card-top"><span class="card-title">Pengaturan Interval &amp; Set Point LED</span></div>
+          <div class="field">
+            <label for="cfgDevice">Pilih Perangkat (DEVICE_ID)</label>
+            <input id="cfgDevice" type="text" value="KEL01" list="knownDevicesList" />
+            <datalist id="knownDevicesList"></datalist>
           </div>
-          <div class="diag-row"><span>Resolusi ADC LDR</span><strong id="infoLdrDetail">--</strong></div>
-
-          <div style="margin-top: 14px;">
-            <span class="card-title" style="font-size: 0.72rem;">Daftar Perangkat</span>
-            <div id="deviceList"><div style="color:var(--muted);font-size:0.82rem;margin-top:6px;">Belum ada perangkat terhubung.</div></div>
+          <div class="field">
+            <label for="cfgInterval">Interval Kirim Data (5 – 3600 detik)</label>
+            <input id="cfgInterval" type="number" min="5" max="3600" value="15" />
           </div>
+          <div class="preset-row">
+            <button class="btn" type="button" onclick="document.getElementById('cfgInterval').value=10">10 dtk (Demo)</button>
+            <button class="btn" type="button" onclick="document.getElementById('cfgInterval').value=15">15 dtk</button>
+            <button class="btn" type="button" onclick="document.getElementById('cfgInterval').value=60">1 mnt (60 dtk)</button>
+            <button class="btn" type="button" onclick="document.getElementById('cfgInterval').value=300">5 mnt (300 dtk)</button>
+          </div>
+          <div class="field">
+            <label for="cfgSetpoint">Set Point Suhu LED (0 – 60 &deg;C, histeresis 0.5 &deg;C)</label>
+            <input id="cfgSetpoint" type="number" step="0.5" min="0" max="60" value="30.0" />
+          </div>
+          <div class="field">
+            <label for="cfgPin">PIN Pengaturan (default: 2026)</label>
+            <input id="cfgPin" type="password" placeholder="Masukkan PIN" />
+          </div>
+          <button class="btn btn-primary" type="button" onclick="saveConfig()">Simpan ke Firebase</button>
+          <div class="resp-box" id="cfgResp">Menunggu aksi simpan...</div>
         </div>
-      </section>
 
-      <!-- Right Column: Multi-Series Chart, Summary & Recent Log Table -->
-      <section class="right-stack">
         <div class="card">
-          <div class="chart-header">
-            <div>
-              <div class="card-title" id="chartTitle">Tren Historis 24 Jam Terakhir</div>
-              <div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">Klik label sensor untuk menyembunyikan/menampilkan kurva</div>
-            </div>
-            <div class="legend-toggles">
-              <button class="leg-btn" onclick="toggleSeries('suhu', this)"><span class="leg-dot" style="background:var(--temp)"></span>Suhu (&deg;C)</button>
-              <button class="leg-btn" onclick="toggleSeries('kelembapan', this)"><span class="leg-dot" style="background:var(--hum)"></span>Kelembapan (%)</button>
-              <button class="leg-btn" onclick="toggleSeries('cahaya', this)"><span class="leg-dot" style="background:var(--light)"></span>Cahaya (%)</button>
-            </div>
+          <div class="card-top"><span class="card-title">Konsep Polling &amp; Histeresis</span></div>
+          <div class="note-box">
+            <strong>Kenapa klik Simpan tidak langsung menyalakan LED dalam 1 milidetik?</strong><br/>
+            ESP32 berada di balik router/NAT dan HTTP bersifat satu arah. Server menyimpan setelan baru di Firebase, lalu ESP32 melakukan <em>polling</em> setiap <strong>&plusmn;15 detik</strong> untuk menanyakan setelan terbaru. Begitu LED berubah di alat, ESP32 langsung melapor balik ke web.
           </div>
-
-          <div class="canvas-container">
-            <canvas id="historyChart"></canvas>
-            <div class="tooltip" id="chartTooltip"></div>
+          <div class="note-box">
+            <strong>Aturan Histeresis 0,5 &deg;C (contoh Set Point 30,0 &deg;C):</strong><br/>
+            &bull; Suhu <strong>&gt; 30,0 &deg;C</strong> &rarr; LED <strong>Menyala</strong><br/>
+            &bull; Suhu <strong>29,5 – 30,0 &deg;C</strong> &rarr; LED <strong>Tetap</strong> seperti sebelumnya<br/>
+            &bull; Suhu <strong>&lt; 29,5 &deg;C</strong> &rarr; LED <strong>Mati</strong><br/>
+            Logika ini berjalan lokal di ESP32 setiap 5 detik meskipun internet terputus.
           </div>
         </div>
+      </div>
+    </section>
 
-        <div class="summary-strip">
-          <div class="strip-item">
-            <span>Sampel Data (Rentang Waktu)</span>
-            <strong id="infoCount">0 titik</strong>
+    <!-- TAB 3: REKAP & CSV -->
+    <section id="tabRekap" class="tab-panel">
+      <div class="card">
+        <div class="card-top">
+          <div>
+            <span class="card-title">Rekap Penilaian per Kelompok</span>
+            <div style="font-size:0.76rem;color:var(--muted);margin-top:2px;">Hijau &ge; 90% &bull; Kuning 70–89% &bull; Merah &lt; 70% &bull; Putus = jeda &gt; 2 &times; interval</div>
           </div>
-          <div class="strip-item">
-            <span>Interval Refresh Dashboard</span>
-            <strong>3.0 detik (Realtime)</strong>
-          </div>
-          <div class="strip-item">
-            <span>Database Endpoint</span>
-            <strong>Firebase RTDB (SG)</strong>
-          </div>
+          <button class="btn btn-primary" onclick="downloadCsv()">Unduh CSV</button>
         </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kelompok</th><th>Anggota</th><th>Interval</th><th>Data Masuk</th>
+                <th>Kelengkapan</th><th>Putus</th><th>Durasi Aktif</th>
+                <th>Rata&sup2; Suhu</th><th>Rata&sup2; RSSI</th>
+              </tr>
+            </thead>
+            <tbody id="rekapTableBody"><tr><td colspan="9" style="color:var(--muted);">Belum ada data.</td></tr></tbody>
+          </table>
+        </div>
+        <div class="note-box">
+          Perhitungan <strong>data seharusnya</strong> memakai rentang dari log pertama hingga log terakhir dalam filter waktu aktif (dibagi interval kirim), supaya pengujian singkat tetap menunjukkan persentase kelengkapan yang proporsional. File CSV sudah menyediakan kolom kosong <code>Nilai</code> dan <code>Catatan</code>.
+        </div>
+      </div>
+    </section>
 
-        <!-- Recent Data Table & CSV Export -->
+    <!-- TAB 4: TIM -->
+    <section id="tabTim" class="tab-panel">
+      <div class="grid-2">
         <div class="card">
-          <div class="card-top">
-            <div>
-              <span class="card-title">Riwayat Data Masuk Terbaru</span>
-              <div style="font-size:0.76rem;color:var(--muted);margin-top:2px;">6 pembacaan terakhir pada rentang waktu terpilih</div>
-            </div>
-            <button class="btn-export" onclick="exportCSV()" title="Unduh seluruh data pada rentang waktu terpilih">
-              &#8681; Download CSV
-            </button>
-          </div>
-          <div class="table-wrap">
-            <table class="log-table">
-              <thead>
-                <tr>
-                  <th>Waktu</th>
-                  <th>Node</th>
-                  <th>Suhu</th>
-                  <th>Kelembapan</th>
-                  <th>Cahaya</th>
-                  <th>ADC</th>
-                </tr>
-              </thead>
-              <tbody id="logTableBody">
-                <tr><td colspan="6" style="color:var(--muted);text-align:center;padding:16px;">Menunggu data log...</td></tr>
-              </tbody>
-            </table>
+          <div class="card-top"><span class="card-title">Daftar Anggota Kelompok</span></div>
+          <div class="team-grid" id="teamGrid">
+            <div style="color:var(--muted);font-size:0.84rem;">Belum ada anggota terdaftar. Isi form di samping.</div>
           </div>
         </div>
-      </section>
-    </main>
+
+        <div class="card">
+          <div class="card-top"><span class="card-title">Form Pendaftaran / Perbarui Anggota</span></div>
+          <div class="field"><label for="tmKel">Kelompok (DEVICE_ID)</label><input id="tmKel" type="text" value="KEL01" /></div>
+          <div class="field"><label for="tmNama">Nama Lengkap</label><input id="tmNama" type="text" placeholder="Contoh: Budi Santoso" /></div>
+          <div class="field"><label for="tmNim">NIM</label><input id="tmNim" type="text" placeholder="Contoh: 2207421001" /></div>
+          <div class="field">
+            <label for="tmPeran">Peran</label>
+            <select id="tmPeran"><option value="Ketua">Ketua</option><option value="Anggota">Anggota</option></select>
+          </div>
+          <div class="field"><label for="tmFoto">URL Foto HTTPS (opsional)</label><input id="tmFoto" type="url" placeholder="https://..." /></div>
+          <div class="field"><label for="tmPin">Kode Pendaftaran / PIN (default: 2026)</label><input id="tmPin" type="password" placeholder="Masukkan PIN" /></div>
+          <button class="btn btn-primary" type="button" onclick="saveTeamMember()">Simpan Anggota</button>
+          <div class="resp-box" id="tmResp">Menunggu data...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: UJI KIRIM / KEAMANAN -->
+    <section id="tabUji" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-top"><span class="card-title">Uji Kirim Data ke Firebase (Tanpa ESP32)</span></div>
+          <div class="preset-row">
+            <button class="btn" type="button" onclick="fillTestPreset('ok')">Tes Normal</button>
+            <button class="btn" type="button" onclick="fillTestPreset('key')">API Key Salah</button>
+            <button class="btn" type="button" onclick="fillTestPreset('range')">Suhu 999</button>
+            <button class="btn" type="button" onclick="fillTestPreset('id')">ID Liar</button>
+            <button class="btn" type="button" onclick="fillTestPreset('xss')">Tes XSS</button>
+          </div>
+          <div class="field"><label for="ujiDev">DEVICE_ID</label><input id="ujiDev" type="text" value="UJI" /></div>
+          <div class="field"><label for="ujiKey">API_KEY</label><input id="ujiKey" type="text" value="TOLI5-2026-RAHASIA" /></div>
+          <div class="field"><label for="ujiSuhu">Suhu (&deg;C)</label><input id="ujiSuhu" type="number" step="0.1" value="27.4" /></div>
+          <div class="field"><label for="ujiHum">Kelembapan (%RH)</label><input id="ujiHum" type="number" step="0.1" value="65.8" /></div>
+          <div class="field"><label for="ujiCahaya">Cahaya (%)</label><input id="ujiCahaya" type="number" value="55" /></div>
+          <button class="btn btn-primary" type="button" onclick="sendTestData()">Kirim POST ke /logs.json</button>
+          <div class="resp-box" id="ujiResp">Klik salah satu preset lalu tekan Kirim.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-top"><span class="card-title">Lapisan Pengaman &amp; Batasan Praktikum</span></div>
+          <div class="note-box">
+            <strong>Yang sudah dijaga oleh Rules + Web:</strong><br/>
+            &bull; <strong>API Key &amp; Whitelist ID</strong> (menolak key salah &amp; ID tak terdaftar dengan HTTP <code>401</code>)<br/>
+            &bull; <strong>Validasi Rentang</strong> (<code>suhu -40..80</code>, <code>RH 0..100</code>, <code>cahaya 0..100</code>)<br/>
+            &bull; <strong>Proteksi XSS</strong> (semua teks dinamis di-<em>escape</em> dengan <code>esc()</code>)<br/>
+            &bull; <strong>PIN Tersembunyi</strong> pada <code>/config</code> (child <code>pin</code> disetel <code>.read: false</code>)
+          </div>
+          <div class="note-box">
+            <strong>Catatan Menuju Produksi:</strong><br/>
+            &bull; <code>client.setInsecure()</code> tidak memverifikasi sertifikat TLS; produksi wajib memakai <code>setCACert()</code>.<br/>
+            &bull; Kunci yang ditanam di firmware atau dibaca bareng node publik tidak aman untuk produksi—gunakan <strong>Firebase Authentication</strong> atau backend perantara serta <em>rate limit</em>.
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script>
-    const FIREBASE_URL = "https://monitoring-lingkungan-iot-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const FIREBASE_URL = "https://monitoring-lingkungan-iot-default-rtdb.asia-southeast1.firebasedatabase.app".replace(/\/$/, '');
 
     let selectedHours = 24;
     let cachedDevices = {};
+    let cachedConfigs = {};
+    let cachedTeam    = {};
     let currentChartPoints = [];
-    let currentFilteredLogs = [];
     let visibleSeries = { suhu: true, kelembapan: true, cahaya: true };
+    let lastKnownIdsKey = '';
+    let lastLatestTsGlobal = null;
+    let lastRekapRows = [];
 
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function safeImgUrl(url) {
+      if (!url) return '';
+      try {
+        const u = new URL(url);
+        return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '';
+      } catch { return ''; }
+    }
+
+    function csvCell(v) {
+      let s = String(v ?? '');
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+
+    function fmtDuration(ms) {
+      const s = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const d = s % 60;
+      if (h > 0) return `${h}j ${m}m`;
+      if (m > 0) return `${m}m ${d}d`;
+      return `${d}d`;
+    }
+
+    function fmtAgo(ts) {
+      if (!ts) return '--';
+      const diff = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (diff < 60) return `${diff} detik lalu`;
+      if (diff < 3600) return `${Math.floor(diff / 60)} mnt ${diff % 60} dtk lalu`;
+      return `${Math.floor(diff / 3600)} jam lalu`;
+    }
+
+    function formatDateTime(ts) {
+      if (!ts) return '--';
+      const d = new Date(ts);
+      const p = n => String(n).padStart(2, '0');
+      return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())} (${p(d.getDate())}/${p(d.getMonth() + 1)})`;
+    }
+
+    function formatShortTime(ts) {
+      if (!ts) return '--';
+      const d = new Date(ts);
+      const p = n => String(n).padStart(2, '0');
+      return `${p(d.getDate())}/${p(d.getMonth() + 1)} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    function getCssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    // Jam & counter "berapa detik lalu" tiap 1 detik
     setInterval(() => {
       document.getElementById('liveClock').textContent = new Date().toLocaleTimeString('id-ID');
+      if (lastLatestTsGlobal) {
+        document.getElementById('infoAgo').textContent = fmtAgo(lastLatestTsGlobal);
+      }
     }, 1000);
 
     function toggleTheme() {
@@ -469,13 +601,21 @@
       drawChart(currentChartPoints);
     }
 
+    function openTab(tabId, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+      if (tabId === 'tabDash') drawChart(currentChartPoints);
+    }
+
     function setHours(h, btn) {
       selectedHours = h;
-      document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#hourBtns .seg-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       const label = h === 168 ? '7 Hari' : h + ' Jam';
       document.getElementById('chartTitle').textContent = 'Tren Historis ' + label + ' Terakhir';
-      renderDashboard();
+      renderAll();
     }
 
     function toggleSeries(key, btn) {
@@ -484,94 +624,82 @@
       drawChart(currentChartPoints);
     }
 
-    function selectNode(id) {
-      document.getElementById('deviceSelect').value = id;
-      renderDashboard();
-    }
+    // Delegasi klik node (aman dari XSS)
+    document.getElementById('deviceList').addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-dev-id]');
+      if (!chip) return;
+      document.getElementById('deviceSelect').value = chip.dataset.devId;
+      renderAll();
+    });
 
     function setRing(elId, pct) {
       const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
-      const circumference = 163.4;
-      document.getElementById(elId).style.strokeDashoffset = circumference - (circumference * clamped) / 100;
+      document.getElementById(elId).style.strokeDashoffset = 163.4 - (163.4 * clamped) / 100;
     }
 
-    function updateWifiVisual(rssi) {
-      const bars = document.getElementById('wifiBars');
-      bars.className = 'wifi-bars';
-      if (rssi === null || rssi === undefined || isNaN(rssi)) {
-        document.getElementById('infoRssi').textContent = '--';
-        return;
-      }
-      let lvl = 'lvl-1';
-      if (rssi >= -55) lvl = 'lvl-4';
-      else if (rssi >= -67) lvl = 'lvl-3';
-      else if (rssi >= -78) lvl = 'lvl-2';
-      bars.classList.add(lvl);
-      document.getElementById('infoRssi').textContent = `${rssi} dBm`;
+    function getIntervalForDevice(id) {
+      const lat = cachedDevices[id] && cachedDevices[id].latest;
+      const cfg = cachedConfigs[id];
+      if (cfg && Number(cfg.interval_dtk) >= 5) return Number(cfg.interval_dtk);
+      if (lat && Number(lat.interval_dtk) >= 5) return Number(lat.interval_dtk);
+      return 15;
     }
 
-    function formatDateTime(ts) {
-      if (!ts) return '--';
-      const d = new Date(ts);
-      const pad = n => String(n).padStart(2, '0');
-      return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} (${pad(d.getDate())}/${pad(d.getMonth()+1)})`;
-    }
-
-    function formatShortTime(ts) {
-      if (!ts) return '--';
-      const d = new Date(ts);
-      const pad = n => String(n).padStart(2, '0');
-      return `${pad(d.getDate())}/${pad(d.getMonth()+1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    }
-
-    function getCssVar(name) {
-      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    function getOfflineLimitMs(id) {
+      // Sesuai acuan: lebih dari 2 x interval + 1 menit (60 dtk)
+      return (2 * getIntervalForDevice(id) + 60) * 1000;
     }
 
     function drawSeries(ctx, points, key, color, padL, padT, stepX, plotH) {
       if (!visibleSeries[key]) return;
-      const coords = [];
+      let seg = [];
+      const flushSeg = () => {
+        if (!seg.length) return;
+        const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+        grad.addColorStop(0, color + '30');
+        grad.addColorStop(1, color + '00');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(seg[0].x, padT + plotH);
+        seg.forEach(c => ctx.lineTo(c.x, c.y));
+        ctx.lineTo(seg[seg.length - 1].x, padT + plotH);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.3;
+        ctx.beginPath();
+        seg.forEach((c, i) => i === 0 ? ctx.moveTo(c.x, c.y) : ctx.lineTo(c.x, c.y));
+        ctx.stroke();
+        seg = [];
+      };
+
       points.forEach((p, idx) => {
         const val = p[key];
-        if (val !== null && val !== undefined && !isNaN(val)) {
-          const x = padL + idx * stepX;
-          const y = padT + plotH - (Math.min(100, Math.max(0, Number(val))) / 100) * plotH;
-          coords.push({ x, y });
+        if (val === null || val === undefined || isNaN(val)) {
+          flushSeg();
+          return;
         }
+        const x = padL + idx * stepX;
+        const y = padT + plotH - (Math.min(100, Math.max(0, Number(val))) / 100) * plotH;
+        seg.push({ x, y });
       });
-      if (!coords.length) return;
-
-      const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
-      grad.addColorStop(0, color + '33');
-      grad.addColorStop(1, color + '00');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.moveTo(coords[0].x, padT + plotH);
-      coords.forEach(c => ctx.lineTo(c.x, c.y));
-      ctx.lineTo(coords[coords.length - 1].x, padT + plotH);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      coords.forEach((c, i) => i === 0 ? ctx.moveTo(c.x, c.y) : ctx.lineTo(c.x, c.y));
-      ctx.stroke();
+      flushSeg();
     }
 
     function drawChart(points, hoverIdx = -1) {
-      currentChartPoints = points;
+      currentChartPoints = points || [];
       const canvas = document.getElementById('historyChart');
-      const dpr = window.devicePixelRatio || 1;
       const rect = canvas.parentElement.getBoundingClientRect();
-      const w = rect.width || 650, h = rect.height || 295;
+      if (!rect.width) return;
+      const dpr = window.devicePixelRatio || 1;
+      const w = rect.width, h = rect.height || 290;
       canvas.width = w * dpr;
       canvas.height = h * dpr;
-
       const ctx = canvas.getContext('2d');
       ctx.scale(dpr, dpr);
 
-      const padL = 38, padR = 16, padT = 18, padB = 28;
+      const padL = 36, padR = 14, padT = 16, padB = 26;
       const plotW = w - padL - padR, plotH = h - padT - padB;
       ctx.clearRect(0, 0, w, h);
 
@@ -580,88 +708,65 @@
       ctx.font = '11px Inter, system-ui, sans-serif';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
-
       for (let i = 0; i <= 4; i++) {
-        const val = i * 25;
         const y = padT + plotH - (plotH * i) / 4;
-        ctx.strokeStyle = gridColor;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(padL, y);
-        ctx.lineTo(w - padR, y);
-        ctx.stroke();
-        ctx.fillStyle = mutedColor;
-        ctx.fillText(val, padL - 8, y);
+        ctx.strokeStyle = gridColor; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+        ctx.fillStyle = mutedColor; ctx.fillText(i * 25, padL - 7, y);
       }
-
-      if (!points || !points.length) return;
-      const n = points.length;
+      if (!currentChartPoints.length) return;
+      const n = currentChartPoints.length;
       const stepX = n > 1 ? plotW / (n - 1) : plotW / 2;
 
-      drawSeries(ctx, points, 'suhu', getCssVar('--temp'), padL, padT, stepX, plotH);
-      drawSeries(ctx, points, 'kelembapan', getCssVar('--hum'), padL, padT, stepX, plotH);
-      drawSeries(ctx, points, 'cahaya', getCssVar('--light'), padL, padT, stepX, plotH);
+      drawSeries(ctx, currentChartPoints, 'suhu', getCssVar('--temp'), padL, padT, stepX, plotH);
+      drawSeries(ctx, currentChartPoints, 'kelembapan', getCssVar('--hum'), padL, padT, stepX, plotH);
+      drawSeries(ctx, currentChartPoints, 'cahaya', getCssVar('--light'), padL, padT, stepX, plotH);
 
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-      points.forEach((p, idx) => {
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      currentChartPoints.forEach((p, idx) => {
         if (n <= 6 || idx % Math.ceil(n / 6) === 0 || idx === n - 1) {
           const d = new Date(p.ts);
-          const lbl = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+          const lbl = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
           ctx.fillStyle = mutedColor;
-          ctx.fillText(lbl, padL + idx * stepX, padT + plotH + 9);
+          ctx.fillText(lbl, padL + idx * stepX, padT + plotH + 8);
         }
       });
 
       if (hoverIdx >= 0 && hoverIdx < n) {
         const hx = padL + hoverIdx * stepX;
-        ctx.strokeStyle = mutedColor;
-        ctx.setLineDash([4, 4]);
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(hx, padT);
-        ctx.lineTo(hx, padT + plotH);
-        ctx.stroke();
+        ctx.strokeStyle = mutedColor; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(hx, padT); ctx.lineTo(hx, padT + plotH); ctx.stroke();
         ctx.setLineDash([]);
       }
     }
 
     const chartCanvas = document.getElementById('historyChart');
     const tooltipEl = document.getElementById('chartTooltip');
-
     chartCanvas.addEventListener('mousemove', (e) => {
       if (!currentChartPoints.length) return;
       const rect = chartCanvas.getBoundingClientRect();
-      const padL = 38, padR = 16;
-      const plotW = rect.width - padL - padR;
+      const padL = 36, padR = 14, plotW = rect.width - padL - padR;
       const relX = Math.max(0, Math.min(plotW, e.clientX - rect.left - padL));
       const n = currentChartPoints.length;
       const idx = n > 1 ? Math.round((relX / plotW) * (n - 1)) : 0;
       const pt = currentChartPoints[idx];
-
       drawChart(currentChartPoints, idx);
 
-      const tStr = pt.suhu !== undefined && pt.suhu !== null ? `${Number(pt.suhu).toFixed(1)} °C` : '--';
-      const hStr = pt.kelembapan !== undefined && pt.kelembapan !== null ? `${Number(pt.kelembapan).toFixed(1)} %` : '--';
-      const lStr = pt.cahaya !== undefined && pt.cahaya !== null ? `${pt.cahaya} %` : '--';
-
-      tooltipEl.innerHTML = `
-        <div class="tooltip-time">${formatShortTime(pt.ts)}</div>
-        <div class="tooltip-item"><span style="color:var(--temp)">Suhu</span><strong>${tStr}</strong></div>
-        <div class="tooltip-item"><span style="color:var(--hum)">Kelembapan</span><strong>${hStr}</strong></div>
-        <div class="tooltip-item"><span style="color:var(--light)">Cahaya</span><strong>${lStr}</strong></div>
-      `;
+      const fmt = (v, unit, dec) => (v !== undefined && v !== null && !isNaN(v)) ? `${Number(v).toFixed(dec)}${unit}` : '--';
+      tooltipEl.innerHTML =
+        `<div style="font-weight:700;margin-bottom:4px;border-bottom:1px solid var(--border);padding-bottom:3px;">${esc(formatShortTime(pt.ts))}</div>` +
+        `<div class="tooltip-item"><span style="color:var(--temp)">Suhu</span><strong>${esc(fmt(pt.suhu, ' °C', 1))}</strong></div>` +
+        `<div class="tooltip-item"><span style="color:var(--hum)">RH</span><strong>${esc(fmt(pt.kelembapan, ' %', 1))}</strong></div>` +
+        `<div class="tooltip-item"><span style="color:var(--light)">Cahaya</span><strong>${esc(fmt(pt.cahaya, ' %', 0))}</strong></div>`;
       tooltipEl.style.display = 'block';
-      const leftPos = (e.clientX - rect.left + 170 > rect.width) ? (e.clientX - rect.left - 165) : (e.clientX - rect.left + 14);
-      tooltipEl.style.left = `${Math.max(8, leftPos)}px`;
-      tooltipEl.style.top = `24px`;
+      const lp = (e.clientX - rect.left + 160 > rect.width) ? (e.clientX - rect.left - 155) : (e.clientX - rect.left + 12);
+      tooltipEl.style.left = `${Math.max(8, lp)}px`;
+      tooltipEl.style.top = '20px';
     });
-
     chartCanvas.addEventListener('mouseleave', () => {
       tooltipEl.style.display = 'none';
       drawChart(currentChartPoints, -1);
     });
-
     window.addEventListener('resize', () => drawChart(currentChartPoints));
 
     function updateStatGroup(arr, minId, avgId, maxId, suffix, decimals) {
@@ -672,63 +777,57 @@
         document.getElementById(maxId).textContent = '--';
         return;
       }
-      const min = Math.min(...valid);
-      const max = Math.max(...valid);
+      const min = Math.min(...valid), max = Math.max(...valid);
       const avg = valid.reduce((a, b) => a + b, 0) / valid.length;
       document.getElementById(minId).textContent = min.toFixed(decimals) + suffix;
       document.getElementById(avgId).textContent = avg.toFixed(decimals) + suffix;
       document.getElementById(maxId).textContent = max.toFixed(decimals) + suffix;
     }
 
-    function exportCSV() {
-      if (!currentFilteredLogs.length) {
-        alert('Belum ada data pada rentang waktu ini untuk diunduh.');
-        return;
-      }
-      const headers = ['Timestamp_ms', 'Waktu', 'Node', 'Suhu_C', 'Kelembapan_Persen', 'Cahaya_Persen', 'Raw_ADC', 'RSSI_dBm'];
-      const rows = currentFilteredLogs.map(r => [
-        r.ts ?? '',
-        `"${formatDateTime(r.ts)}"`,
-        r._devId ?? '',
-        r.suhu ?? '',
-        r.kelembapan ?? '',
-        r.cahaya ?? '',
-        r.raw_adc ?? '',
-        r.rssi ?? ''
-      ].join(','));
+    function syncDeviceSelectors(devIds) {
+      const key = devIds.slice().sort().join('|');
+      if (key === lastKnownIdsKey) return;
+      lastKnownIdsKey = key;
 
-      const csvContent = [headers.join(','), ...rows].join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      const devName = document.getElementById('deviceSelect').value;
-      a.href = url;
-      a.download = `telemetry-iot_${devName}_${selectedHours}jam.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      const sel = document.getElementById('deviceSelect');
+      const cur = sel.value;
+      sel.innerHTML = '';
+      const optAll = document.createElement('option');
+      optAll.value = 'ALL'; optAll.textContent = 'Semua Node';
+      sel.appendChild(optAll);
+      devIds.forEach(id => {
+        const o = document.createElement('option');
+        o.value = id; o.textContent = id;
+        sel.appendChild(o);
+      });
+      if (devIds.includes(cur)) sel.value = cur;
+
+      const dl = document.getElementById('knownDevicesList');
+      dl.innerHTML = '';
+      devIds.forEach(id => {
+        const o = document.createElement('option');
+        o.value = id; dl.appendChild(o);
+      });
     }
 
-    function renderDashboard() {
+    function renderAll() {
       const devIds = Object.keys(cachedDevices);
-      const sel = document.getElementById('deviceSelect');
-      const curVal = sel.value;
-      sel.innerHTML = '<option value="ALL">Semua Node</option>' + devIds.map(id => `<option value="${id}">${id}</option>`).join('');
-      if (devIds.includes(curVal)) sel.value = curVal;
+      syncDeviceSelectors(devIds);
 
       const now = Date.now();
+      const selVal = document.getElementById('deviceSelect').value;
+
+      // List perangkat
       document.getElementById('deviceList').innerHTML = devIds.length ? devIds.map(id => {
         const lat = cachedDevices[id].latest;
-        const isOn = lat && (now - lat.ts <= 25000);
-        return `
-          <div class="node-chip" onclick="selectNode('${id}')">
-            <span><i class="node-dot ${isOn ? 'on' : ''}"></i><strong>${id}</strong></span>
-            <span style="color:var(--muted);font-size:0.78rem;">${lat ? formatShortTime(lat.ts) : 'No data'}</span>
-          </div>`;
-      }).join('') : '<div style="color:var(--muted);font-size:0.82rem;margin-top:6px;">Belum ada perangkat terhubung.</div>';
+        const isOn = lat && (now - lat.ts <= getOfflineLimitMs(id));
+        return `<button type="button" class="node-chip" data-dev-id="${esc(id)}">
+          <span><i class="node-dot ${isOn ? 'on' : ''}"></i><strong>${esc(id)}</strong></span>
+          <span style="color:var(--muted);font-size:0.74rem;">${esc(lat ? fmtAgo(lat.ts) : 'Belum ada data')}</span>
+        </button>`;
+      }).join('') : '<div style="color:var(--muted);font-size:0.8rem;margin-top:6px;">Belum ada perangkat.</div>';
 
-      const targetIds = sel.value === 'ALL' ? devIds : (cachedDevices[sel.value] ? [sel.value] : []);
+      const targetIds = selVal === 'ALL' ? devIds : (cachedDevices[selVal] ? [selVal] : []);
       let latestEntry = null, latestDevId = '--';
       let allLogs = [];
       const cutoff = now - selectedHours * 3600 * 1000;
@@ -736,104 +835,345 @@
       targetIds.forEach(id => {
         const d = cachedDevices[id];
         if (d.latest && (!latestEntry || d.latest.ts > latestEntry.ts)) {
-          latestEntry = d.latest;
-          latestDevId = id;
+          latestEntry = d.latest; latestDevId = id;
         }
         if (d.logs) {
           Object.values(d.logs).forEach(item => {
-            if (item && item.ts >= cutoff) allLogs.push({ ...item, _devId: id });
+            if (item && item.ts >= cutoff) allLogs.push({ ...item, _dev: id });
           });
         }
       });
-
       allLogs.sort((a, b) => a.ts - b.ts);
-      currentFilteredLogs = allLogs;
 
+      // Status Online / Offline dinamis
       const pill = document.getElementById('statusPill');
       const stTxt = document.getElementById('statusText');
-      if (latestEntry && (now - latestEntry.ts <= 25000)) {
-        pill.classList.add('online');
-        stTxt.textContent = 'ONLINE';
+      const offLimitMs = latestDevId !== '--' ? getOfflineLimitMs(latestDevId) : 90000;
+      if (latestEntry && (now - latestEntry.ts <= offLimitMs)) {
+        pill.classList.add('online'); stTxt.textContent = 'ONLINE';
       } else {
-        pill.classList.remove('online');
-        stTxt.textContent = 'OFFLINE';
+        pill.classList.remove('online'); stTxt.textContent = 'OFFLINE';
       }
 
       if (latestEntry) {
-        const hasTemp = latestEntry.suhu !== null && latestEntry.suhu !== undefined && !isNaN(latestEntry.suhu);
-        const hasHum = latestEntry.kelembapan !== null && latestEntry.kelembapan !== undefined && !isNaN(latestEntry.kelembapan);
-        const hasLight = latestEntry.cahaya !== null && latestEntry.cahaya !== undefined && !isNaN(latestEntry.cahaya);
+        lastLatestTsGlobal = latestEntry.ts;
+        const hasT = latestEntry.suhu !== null && latestEntry.suhu !== undefined && !isNaN(latestEntry.suhu);
+        const hasH = latestEntry.kelembapan !== null && latestEntry.kelembapan !== undefined && !isNaN(latestEntry.kelembapan);
+        const hasL = latestEntry.cahaya !== null && latestEntry.cahaya !== undefined && !isNaN(latestEntry.cahaya);
 
-        document.getElementById('valTemp').textContent = hasTemp ? Number(latestEntry.suhu).toFixed(1) : '--';
-        const tempPct = hasTemp ? Math.max(0, Math.min(100, (Number(latestEntry.suhu) / 50) * 100)) : 0;
-        document.getElementById('markerTemp').style.left = `${tempPct}%`;
+        document.getElementById('valTemp').textContent = hasT ? Number(latestEntry.suhu).toFixed(1) : '--';
+        document.getElementById('markerTemp').style.left = `${hasT ? Math.max(0, Math.min(100, (Number(latestEntry.suhu) / 50) * 100)) : 0}%`;
 
-        document.getElementById('valHum').textContent = hasHum ? Number(latestEntry.kelembapan).toFixed(1) : '--';
-        setRing('ringHum', hasHum ? latestEntry.kelembapan : 0);
+        document.getElementById('valHum').textContent = hasH ? Number(latestEntry.kelembapan).toFixed(1) : '--';
+        setRing('ringHum', hasH ? latestEntry.kelembapan : 0);
 
-        document.getElementById('valLight').textContent = hasLight ? latestEntry.cahaya : '--';
-        setRing('ringLight', hasLight ? latestEntry.cahaya : 0);
+        document.getElementById('valLight').textContent = hasL ? latestEntry.cahaya : '--';
+        setRing('ringLight', hasL ? latestEntry.cahaya : 0);
+
+        const cfg = cachedConfigs[latestDevId] || {};
+        const spSet = (cfg.setpoint !== null && cfg.setpoint !== undefined) ? Number(cfg.setpoint) : null;
+        const spAkt = (latestEntry.setpoint !== null && latestEntry.setpoint !== undefined) ? Number(latestEntry.setpoint) : null;
+        const spShow = spSet !== null ? spSet : (spAkt !== null ? spAkt : 30.0);
+        document.getElementById('markerSetpoint').style.left = `${Math.max(0, Math.min(100, (spShow / 50) * 100))}%`;
+        document.getElementById('scaleSpLabel').textContent = `SP: ${spShow.toFixed(1)}°C`;
+
+        const intSet = cfg.interval_dtk ? `${cfg.interval_dtk} dtk` : '--';
+        const intAkt = latestEntry.interval_dtk ? `${latestEntry.interval_dtk} dtk` : '--';
+
+        const ledDot = document.getElementById('ledDot');
+        const ledTxt = document.getElementById('ledText');
+        const ledBadge = document.getElementById('ledBadge');
+        if (latestEntry.led_on === true) {
+          ledDot.className = 'led-dot on'; ledTxt.textContent = 'LED MENYALA'; ledBadge.className = 'badge';
+        } else if (latestEntry.led_on === false) {
+          ledDot.className = 'led-dot'; ledTxt.textContent = 'LED MATI'; ledBadge.className = 'badge off';
+        } else {
+          ledDot.className = 'led-dot'; ledTxt.textContent = 'LED --'; ledBadge.className = 'badge off';
+        }
 
         document.getElementById('infoDevice').textContent = latestDevId;
         document.getElementById('infoTime').textContent = formatDateTime(latestEntry.ts);
-        updateWifiVisual(latestEntry.rssi);
-
-        const lightStr = hasLight ? `${latestEntry.cahaya}%` : '--';
-        const adcStr = (latestEntry.raw_adc !== null && latestEntry.raw_adc !== undefined) ? latestEntry.raw_adc : '--';
-        document.getElementById('infoLdrDetail').textContent = `${lightStr} (ADC: ${adcStr})`;
+        document.getElementById('infoAgo').textContent = fmtAgo(latestEntry.ts);
+        document.getElementById('infoInterval').textContent = `${intSet} / ${intAkt}`;
+        document.getElementById('infoSetpoint').textContent =
+          `${spSet !== null ? spSet.toFixed(1) + '°C' : '--'} / ${spAkt !== null ? spAkt.toFixed(1) + '°C' : '--'}`;
+        document.getElementById('infoRssi').textContent =
+          (latestEntry.rssi !== undefined && latestEntry.rssi !== null) ? `${latestEntry.rssi} dBm` : '--';
+        document.getElementById('infoLdrDetail').textContent =
+          `${hasL ? latestEntry.cahaya + '%' : '--'} (ADC: ${latestEntry.raw_adc ?? '--'})`;
+        document.getElementById('infoOfflineLimit').textContent = `> ${Math.round(offLimitMs / 1000)} dtk`;
 
         const condEl = document.getElementById('infoCond');
-        if (!hasTemp) { condEl.textContent = 'DHT22 Belum Pasang'; condEl.className = 'badge off'; }
-        else if (latestEntry.suhu > 30) { condEl.textContent = 'Suhu Tinggi'; condEl.className = 'badge warn'; }
-        else if (latestEntry.suhu < 22) { condEl.textContent = 'Suhu Sejuk'; condEl.className = 'badge cold'; }
-        else { condEl.textContent = 'Kondisi Normal'; condEl.className = 'badge'; }
+        if (!hasT) { condEl.textContent = 'DHT22 Error'; condEl.className = 'badge off'; }
+        else if (latestEntry.suhu > spShow) { condEl.textContent = 'Di Atas Set Point'; condEl.className = 'badge bad'; }
+        else if (latestEntry.suhu < 22) { condEl.textContent = 'Sejuk'; condEl.className = 'badge'; }
+        else { condEl.textContent = 'Normal'; condEl.className = 'badge'; }
       }
 
       updateStatGroup(allLogs.map(x => x.suhu), 'minTemp', 'avgTemp', 'maxTemp', '°', 1);
       updateStatGroup(allLogs.map(x => x.kelembapan), 'minHum', 'avgHum', 'maxHum', '%', 1);
       updateStatGroup(allLogs.map(x => x.cahaya), 'minLight', 'avgLight', 'maxLight', '%', 0);
       document.getElementById('infoCount').textContent = `${allLogs.length} titik`;
-
-      // Render 6 latest rows in the table
-      const recentRows = allLogs.slice(-6).reverse();
-      const tbody = document.getElementById('logTableBody');
-      if (!recentRows.length) {
-        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:16px;">Belum ada data log pada rentang waktu ini.</td></tr>';
-      } else {
-        tbody.innerHTML = recentRows.map(r => {
-          const tVal = (r.suhu !== null && r.suhu !== undefined && !isNaN(r.suhu)) ? `${Number(r.suhu).toFixed(1)} °C` : '--';
-          const hVal = (r.kelembapan !== null && r.kelembapan !== undefined && !isNaN(r.kelembapan)) ? `${Number(r.kelembapan).toFixed(1)} %` : '--';
-          const lVal = (r.cahaya !== null && r.cahaya !== undefined && !isNaN(r.cahaya)) ? `${r.cahaya} %` : '--';
-          const aVal = (r.raw_adc !== null && r.raw_adc !== undefined) ? r.raw_adc : '--';
-          return `
-            <tr>
-              <td style="color:var(--muted);">${formatDateTime(r.ts)}</td>
-              <td><strong>${r._devId}</strong></td>
-              <td style="color:var(--temp);font-weight:600;">${tVal}</td>
-              <td style="color:var(--hum);font-weight:600;">${hVal}</td>
-              <td style="color:var(--light);font-weight:600;">${lVal}</td>
-              <td style="color:var(--muted);">${aVal}</td>
-            </tr>`;
-        }).join('');
-      }
-
       drawChart(allLogs.slice(-60));
+
+      // Tabel 15 data terbaru
+      const recent = allLogs.slice(-15).reverse();
+      document.getElementById('recentTableBody').innerHTML = recent.length ? recent.map(r => `
+        <tr>
+          <td>${esc(formatDateTime(r.ts))}</td>
+          <td><strong>${esc(r._dev)}</strong></td>
+          <td>${r.suhu !== null && r.suhu !== undefined ? esc(Number(r.suhu).toFixed(1)) : '--'}</td>
+          <td>${r.kelembapan !== null && r.kelembapan !== undefined ? esc(Number(r.kelembapan).toFixed(1)) : '--'}</td>
+          <td>${r.cahaya ?? '--'}</td>
+          <td>${r.led_on === true ? 'ON' : (r.led_on === false ? 'OFF' : '--')}</td>
+          <td>${r.rssi ?? '--'} dBm</td>
+        </tr>`).join('') : '<tr><td colspan="7" style="color:var(--muted);">Belum ada data dalam rentang ini.</td></tr>';
+
+      renderRekap(devIds, cutoff);
+      renderTeam();
+    }
+
+    function getTeamByKelompok() {
+      const map = {};
+      Object.values(cachedTeam || {}).forEach(m => {
+        if (!m || !m.kelompok) return;
+        if (!map[m.kelompok]) map[m.kelompok] = [];
+        map[m.kelompok].push(m);
+      });
+      return map;
+    }
+
+    function renderRekap(devIds, cutoff) {
+      const teamMap = getTeamByKelompok();
+      lastRekapRows = devIds.map(id => {
+        const d = cachedDevices[id];
+        const logs = d && d.logs ? Object.values(d.logs).filter(x => x && x.ts >= cutoff).sort((a, b) => a.ts - b.ts) : [];
+        const intDtk = getIntervalForDevice(id);
+        const intMs = intDtk * 1000;
+        const anggota = (teamMap[id] || []).map(m => `${m.nama} (${m.nim})`).join(', ') || '-';
+
+        let seharusnya = 0, kelengkapan = 0, putus = 0, durasiMs = 0, avgSuhu = null, avgRssi = null;
+        if (logs.length >= 1) {
+          durasiMs = logs.length > 1 ? (logs[logs.length - 1].ts - logs[0].ts) : 0;
+          seharusnya = Math.max(1, Math.floor(durasiMs / intMs) + 1);
+          kelengkapan = Math.min(100, (logs.length / seharusnya) * 100);
+          for (let i = 1; i < logs.length; i++) {
+            if (logs[i].ts - logs[i - 1].ts > 2 * intMs) putus++;
+          }
+          const temps = logs.map(x => x.suhu).filter(v => v !== null && v !== undefined && !isNaN(v)).map(Number);
+          if (temps.length) avgSuhu = temps.reduce((a, b) => a + b, 0) / temps.length;
+          const rssis = logs.map(x => x.rssi).filter(v => v !== null && v !== undefined && !isNaN(v) && Number(v) !== 0).map(Number);
+          if (rssis.length) avgRssi = rssis.reduce((a, b) => a + b, 0) / rssis.length;
+        }
+        return { id, anggota, intDtk, masuk: logs.length, seharusnya, kelengkapan, putus, durasi: fmtDuration(durasiMs), avgSuhu, avgRssi };
+      });
+
+      document.getElementById('rekapTableBody').innerHTML = lastRekapRows.length ? lastRekapRows.map(r => {
+        const cls = r.kelengkapan >= 90 ? 'badge' : (r.kelengkapan >= 70 ? 'badge warn' : 'badge bad');
+        return `<tr>
+          <td><strong>${esc(r.id)}</strong></td>
+          <td style="white-space:normal;min-width:160px;">${esc(r.anggota)}</td>
+          <td>${esc(r.intDtk)} dtk</td>
+          <td>${esc(r.masuk)} / ${esc(r.seharusnya)}</td>
+          <td><span class="${cls}">${esc(r.kelengkapan.toFixed(1))}%</span></td>
+          <td>${esc(r.putus)}&times;</td>
+          <td>${esc(r.durasi)}</td>
+          <td>${r.avgSuhu !== null ? esc(r.avgSuhu.toFixed(1)) + ' &deg;C' : '--'}</td>
+          <td>${r.avgRssi !== null ? esc(Math.round(r.avgRssi)) + ' dBm' : '--'}</td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="9" style="color:var(--muted);">Belum ada data alat.</td></tr>';
+    }
+
+    function downloadCsv() {
+      const headers = ['Kelompok', 'Anggota', 'Interval_dtk', 'Data_Masuk', 'Data_Seharusnya', 'Kelengkapan_Persen', 'Putus', 'Durasi_Aktif', 'Rata2_Suhu_C', 'Rata2_RSSI_dBm', 'Nilai', 'Catatan'];
+      const lines = [headers.map(csvCell).join(',')];
+      lastRekapRows.forEach(r => {
+        lines.push([
+          r.id, r.anggota, r.intDtk, r.masuk, r.seharusnya, r.kelengkapan.toFixed(1),
+          r.putus, r.durasi,
+          r.avgSuhu !== null ? r.avgSuhu.toFixed(1) : '',
+          r.avgRssi !== null ? Math.round(r.avgRssi) : '',
+          '', ''
+        ].map(csvCell).join(','));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `rekap-iot-${selectedHours}jam.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function renderTeam() {
+      const map = getTeamByKelompok();
+      const kels = Object.keys(map).sort();
+      const grid = document.getElementById('teamGrid');
+      if (!kels.length) {
+        grid.innerHTML = '<div style="color:var(--muted);font-size:0.84rem;">Belum ada anggota terdaftar.</div>';
+        return;
+      }
+      grid.innerHTML = kels.map(kel => {
+        const membersHtml = map[kel].map(m => {
+          const url = safeImgUrl(m.foto_url);
+          const init = String(m.nama || '?').split(/\s+/).slice(0, 2).map(x => x[0] || '').join('').toUpperCase();
+          const av = url
+            ? `<img class="avatar" src="${esc(url)}" alt="${esc(m.nama)}" />`
+            : `<div class="avatar">${esc(init)}</div>`;
+          return `<div class="member-row">
+            ${av}
+            <div>
+              <div><strong>${esc(m.nama)}</strong> <span class="badge off" style="margin-left:4px;">${esc(m.peran)}</span></div>
+              <div style="font-size:0.75rem;color:var(--muted);">NIM ${esc(m.nim)}</div>
+            </div>
+          </div>`;
+        }).join('');
+        return `<div class="card" style="padding:14px;">
+          <div class="card-title" style="margin-bottom:8px;">${esc(kel)}</div>
+          ${membersHtml}
+        </div>`;
+      }).join('');
+    }
+
+    async function saveConfig() {
+      const id = document.getElementById('cfgDevice').value.trim();
+      const intVal = Number(document.getElementById('cfgInterval').value);
+      const spVal = Number(document.getElementById('cfgSetpoint').value);
+      const pin = document.getElementById('cfgPin').value;
+      const box = document.getElementById('cfgResp');
+
+      if (!id || /[.#$\[\]\/]/.test(id)) {
+        box.textContent = 'Error: DEVICE_ID tidak boleh kosong atau mengandung karakter terlarang Firebase.';
+        return;
+      }
+      box.textContent = 'Mengirim setelan...';
+      try {
+        const res = await fetch(`${FIREBASE_URL}/config/${encodeURIComponent(id)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ interval_dtk: intVal, setpoint: spVal, pin, updated_ts: { '.sv': 'timestamp' } })
+        });
+        const txt = await res.text();
+        box.textContent = `HTTP ${res.status} (${res.ok ? 'BERHASIL — ESP32 akan menerapkan dalam ±15 detik' : 'DITOLAK'})\n${txt}`;
+        if (res.ok) fetchConfigs([id]);
+      } catch (e) {
+        box.textContent = 'Gagal terhubung: ' + e.message;
+      }
+    }
+
+    async function saveTeamMember() {
+      const kel = document.getElementById('tmKel').value.trim().toUpperCase();
+      const nama = document.getElementById('tmNama').value.trim();
+      const nim = document.getElementById('tmNim').value.trim();
+      const peran = document.getElementById('tmPeran').value;
+      const fotoRaw = document.getElementById('tmFoto').value.trim();
+      const pin = document.getElementById('tmPin').value;
+      const box = document.getElementById('tmResp');
+
+      if (!kel || !nama || !nim) {
+        box.textContent = 'Kelompok, nama, dan NIM wajib diisi.';
+        return;
+      }
+      const key = `${kel}_${nama}`.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+      try {
+        const res = await fetch(`${FIREBASE_URL}/team/${encodeURIComponent(key)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ kelompok: kel, nama, nim, peran, foto_url: safeImgUrl(fotoRaw), pin })
+        });
+        const txt = await res.text();
+        box.textContent = `HTTP ${res.status}\n${txt}`;
+        if (res.ok) fetchTeam();
+      } catch (e) {
+        box.textContent = 'Gagal menyimpan: ' + e.message;
+      }
+    }
+
+    function fillTestPreset(type) {
+      document.getElementById('ujiDev').value = 'UJI';
+      document.getElementById('ujiKey').value = 'TOLI5-2026-RAHASIA';
+      document.getElementById('ujiSuhu').value = 27.4;
+      document.getElementById('ujiHum').value = 65.8;
+      document.getElementById('ujiCahaya').value = 55;
+      if (type === 'key') document.getElementById('ujiKey').value = 'KUNCI-SALAH';
+      if (type === 'range') document.getElementById('ujiSuhu').value = 999;
+      if (type === 'id') document.getElementById('ujiDev').value = 'TIDAKADA';
+      if (type === 'xss') document.getElementById('ujiDev').value = '<b>KEL1A</b>';
+    }
+
+    async function sendTestData() {
+      const id = document.getElementById('ujiDev').value.trim();
+      const key = document.getElementById('ujiKey').value;
+      const suhu = Number(document.getElementById('ujiSuhu').value);
+      const hum = Number(document.getElementById('ujiHum').value);
+      const cahaya = Number(document.getElementById('ujiCahaya').value);
+      const box = document.getElementById('ujiResp');
+
+      if (!id || /[.#$\[\]\/]/.test(id)) {
+        box.textContent = 'Ditolak klien/Firebase: key path tidak boleh kosong atau berisi . # $ [ ] / (XSS tag otomatis diblokir).';
+        return;
+      }
+      box.textContent = 'Mengirim POST...';
+      try {
+        const res = await fetch(`${FIREBASE_URL}/devices/${encodeURIComponent(id)}/logs.json`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            api_key: key, suhu, kelembapan: hum, cahaya,
+            raw_adc: 1800, rssi: -55, led_on: false, interval_dtk: 60,
+            ts: { '.sv': 'timestamp' }
+          })
+        });
+        const txt = await res.text();
+        box.textContent = `HTTP ${res.status} (${res.ok ? 'DITERIMA' : 'DITOLAK RULES'})\n${txt}`;
+        if (res.ok) fetchFirebase();
+      } catch (e) {
+        box.textContent = 'Error jaringan: ' + e.message;
+      }
+    }
+
+    async function fetchConfigs(ids) {
+      await Promise.all(ids.map(async id => {
+        try {
+          const base = `${FIREBASE_URL}/config/${encodeURIComponent(id)}`;
+          const [rInt, rSp, rTs] = await Promise.all([
+            fetch(`${base}/interval_dtk.json`).then(r => r.ok ? r.json() : null),
+            fetch(`${base}/setpoint.json`).then(r => r.ok ? r.json() : null),
+            fetch(`${base}/updated_ts.json`).then(r => r.ok ? r.json() : null)
+          ]);
+          if (rInt !== null || rSp !== null) {
+            cachedConfigs[id] = { interval_dtk: rInt, setpoint: rSp, updated_ts: rTs };
+          }
+        } catch {}
+      }));
+    }
+
+    async function fetchTeam() {
+      try {
+        const res = await fetch(`${FIREBASE_URL}/team.json`);
+        const data = await res.json();
+        if (data && typeof data === 'object') cachedTeam = data;
+        renderTeam();
+      } catch {}
     }
 
     async function fetchFirebase() {
       try {
-        const cleanUrl = FIREBASE_URL.replace(/\/$/, '');
-        const res = await fetch(`${cleanUrl}/devices.json`);
+        const res = await fetch(`${FIREBASE_URL}/devices.json`);
         const data = await res.json();
-        if (data) cachedDevices = data;
-        renderDashboard();
+        if (data && typeof data === 'object') {
+          cachedDevices = data;
+          await fetchConfigs(Object.keys(data));
+        }
+        renderAll();
       } catch (e) {
         console.error('Gagal mengambil data Firebase:', e);
       }
     }
 
+    fetchTeam();
     fetchFirebase();
     setInterval(fetchFirebase, 3000);
+    setInterval(fetchTeam, 15000);
   </script>
 </body>
 </html>
