@@ -39,7 +39,7 @@
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-icon {
-      width: 40px; height: 40px; border-radius: 11px;
+      width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0;
       background: linear-gradient(135deg, #0f172a, #334155); color: #fff;
       display: grid; place-items: center; font-weight: 800; font-size: 0.9rem;
     }
@@ -52,6 +52,7 @@
       background: var(--surface-alt); color: var(--text); border: 1px solid var(--border);
       border-radius: 9px; padding: 7px 11px; font-size: 0.83rem;
     }
+    input[type="file"] { padding: 6px 9px; font-size: 0.78rem; cursor: pointer; }
     .btn { cursor: pointer; font-weight: 600; transition: 0.15s; }
     .btn:hover { border-color: var(--accent); }
     .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
@@ -79,6 +80,13 @@
       padding: 6px 11px; border-radius: 9px; background: var(--surface-alt); border: 1px solid var(--border);
     }
 
+    .conn-banner {
+      display: none; margin-bottom: 14px; padding: 10px 14px; border-radius: 10px;
+      background: var(--bad-soft); border: 1px solid var(--bad); color: var(--bad);
+      font-size: 0.82rem; font-weight: 600;
+    }
+    .conn-banner.show { display: block; }
+
     /* Tabs */
     .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
     .tab-btn {
@@ -94,12 +102,12 @@
     /* Bento Grid */
     .bento { display: grid; grid-template-columns: 400px 1fr; gap: 18px; align-items: start; }
     @media (max-width: 980px) { .bento { grid-template-columns: 1fr; } }
-    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 15px; padding: 18px; box-shadow: var(--shadow);
+      border-radius: 15px; padding: 18px; box-shadow: var(--shadow); min-width: 0;
     }
-    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    .card-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
     .card-title { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); }
 
     .temp-number { font-size: 2.8rem; font-weight: 800; letter-spacing: -1.5px; color: var(--temp); line-height: 1; }
@@ -158,6 +166,7 @@
       border: 1px solid var(--border); margin-top: 7px; cursor: pointer; font-size: 0.82rem; color: var(--text);
     }
     .node-chip:hover { border-color: var(--accent); }
+    .node-chip.active { border-color: var(--accent); background: var(--accent-soft); }
     .node-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--bad); display: inline-block; margin-right: 7px; }
     .node-dot.on { background: var(--ok); }
 
@@ -171,14 +180,22 @@
     }
     .leg-btn.muted { opacity: 0.4; }
     .leg-dot { width: 8px; height: 8px; border-radius: 50%; }
-    .canvas-container { position: relative; width: 100%; height: 290px; }
+    .canvas-container { position: relative; width: 100%; height: 310px; }
     canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
     .tooltip {
       position: absolute; pointer-events: none; display: none;
       background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-      padding: 9px 11px; font-size: 0.76rem; box-shadow: 0 10px 25px rgba(0,0,0,0.16); z-index: 10; min-width: 145px;
+      padding: 9px 11px; font-size: 0.76rem; box-shadow: 0 10px 25px rgba(0,0,0,0.16); z-index: 10; min-width: 155px;
     }
     .tooltip-item { display: flex; justify-content: space-between; gap: 12px; margin-top: 3px; }
+
+    /* Summary Grid */
+    .sys-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .sys-tile {
+      background: var(--surface-alt); border: 1px solid var(--border); border-radius: 11px; padding: 11px 12px;
+    }
+    .sys-tile span { display: block; font-size: 0.71rem; color: var(--muted); margin-bottom: 3px; }
+    .sys-tile strong { font-size: 0.9rem; display: block; }
 
     /* Tables */
     .table-wrap { overflow-x: auto; }
@@ -191,6 +208,7 @@
     @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
     .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
     .field label { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+    .field-hint { font-size: 0.73rem; color: var(--muted); }
     .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .resp-box {
       margin-top: 12px; padding: 11px 13px; border-radius: 10px; font-family: ui-monospace, monospace;
@@ -200,15 +218,21 @@
       background: var(--accent-soft); border-left: 4px solid var(--accent);
       padding: 12px 14px; border-radius: 8px; font-size: 0.82rem; line-height: 1.5; margin-top: 10px;
     }
+    .preview-row {
+      display: none; align-items: center; gap: 12px; padding: 8px 10px; margin-top: 6px;
+      border-radius: 10px; background: var(--surface-alt); border: 1px solid var(--border);
+    }
+    .preview-row.show { display: flex; }
+    .preview-thumb { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; object-position: center top; flex-shrink: 0; }
 
     /* Team cards */
     .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; margin-top: 12px; }
     .member-row { display: flex; align-items: center; gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--border); }
     .member-row:last-child { border-bottom: none; }
     .avatar {
-  width: 96px; height: 96px; border-radius: 50%; object-fit: cover; object-position: center top; flex-shrink: 0;
-  background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 800; font-size: 1rem;
-}
+      width: 96px; height: 96px; border-radius: 50%; object-fit: cover; object-position: center top; flex-shrink: 0;
+      background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 800; font-size: 1rem;
+    }
   </style>
 </head>
 <body>
@@ -228,24 +252,26 @@
         </select>
 
         <div class="segmented" id="hourBtns">
-          <button class="seg-btn" onclick="setHours(1, this)">1J</button>
-          <button class="seg-btn" onclick="setHours(6, this)">6J</button>
-          <button class="seg-btn active" onclick="setHours(24, this)">24J</button>
-          <button class="seg-btn" onclick="setHours(168, this)">7H</button>
+          <button type="button" class="seg-btn" onclick="setHours(1, this)">1J</button>
+          <button type="button" class="seg-btn" onclick="setHours(6, this)">6J</button>
+          <button type="button" class="seg-btn active" onclick="setHours(24, this)">24J</button>
+          <button type="button" class="seg-btn" onclick="setHours(168, this)">7H</button>
         </div>
 
         <div class="status-pill" id="statusPill"><span class="pulse"></span><span id="statusText">OFFLINE</span></div>
-        <button class="btn" onclick="toggleTheme()" id="themeBtn">Mode Gelap</button>
+        <button type="button" class="btn" onclick="toggleTheme()" id="themeBtn">Mode Gelap</button>
         <div class="clock-box" id="liveClock">--:--:--</div>
       </div>
     </header>
 
+    <div class="conn-banner" id="connBanner"></div>
+
     <nav class="nav-tabs">
-      <button class="tab-btn active" onclick="openTab('tabDash', this)">Dashboard</button>
-      <button class="tab-btn" onclick="openTab('tabAtur', this)">Atur &amp; Kontrol</button>
-      <button class="tab-btn" onclick="openTab('tabRekap', this)">Rekap &amp; CSV</button>
-      <button class="tab-btn" onclick="openTab('tabTim', this)">Tim Pegembang</button>
-      <button class="tab-btn" onclick="openTab('tabTim', this)">Uji Kirim (Keamanan)</button>
+      <button type="button" class="tab-btn active" onclick="openTab('tabDash', this)">Dashboard</button>
+      <button type="button" class="tab-btn" onclick="openTab('tabAtur', this)">Atur &amp; Kontrol</button>
+      <button type="button" class="tab-btn" onclick="openTab('tabRekap', this)">Rekap &amp; CSV</button>
+      <button type="button" class="tab-btn" onclick="openTab('tabTim', this)">Tim</button>
+      <button type="button" class="tab-btn" onclick="openTab('tabUji', this)">Uji Kirim (Keamanan)</button>
     </nav>
 
     <!-- TAB 1: DASHBOARD -->
@@ -335,12 +361,12 @@
             <div class="chart-header">
               <div>
                 <div class="card-title" id="chartTitle">Tren Historis 24 Jam Terakhir</div>
-                <div style="font-size:0.75rem;color:var(--muted);">Klik label untuk menyembunyikan kurva &bull; Total sampel: <strong id="infoCount">0 titik</strong></div>
+                <div style="font-size:0.75rem;color:var(--muted);">Klik label untuk menyembunyikan kurva &bull; Total sampel: <strong id="infoCount">0 titik</strong> <span id="chartSampleNote"></span></div>
               </div>
               <div class="legend-toggles">
-                <button class="leg-btn" onclick="toggleSeries('suhu', this)"><span class="leg-dot" style="background:var(--temp)"></span>Suhu</button>
-                <button class="leg-btn" onclick="toggleSeries('kelembapan', this)"><span class="leg-dot" style="background:var(--hum)"></span>RH</button>
-                <button class="leg-btn" onclick="toggleSeries('cahaya', this)"><span class="leg-dot" style="background:var(--light)"></span>Cahaya</button>
+                <button type="button" class="leg-btn" onclick="toggleSeries('suhu', this)"><span class="leg-dot" style="background:var(--temp)"></span>Suhu</button>
+                <button type="button" class="leg-btn" onclick="toggleSeries('kelembapan', this)"><span class="leg-dot" style="background:var(--hum)"></span>RH</button>
+                <button type="button" class="leg-btn" onclick="toggleSeries('cahaya', this)"><span class="leg-dot" style="background:var(--light)"></span>Cahaya</button>
               </div>
             </div>
             <div class="canvas-container">
@@ -363,6 +389,19 @@
               </table>
             </div>
           </div>
+
+          <div class="card">
+            <div class="card-top">
+              <span class="card-title">Ringkasan Logika Kontrol &amp; Parameter</span>
+              <span class="badge" id="syncBadge">Menghubungkan...</span>
+            </div>
+            <div class="sys-grid">
+              <div class="sys-tile"><span>Histeresis LED</span><strong>0,5 &deg;C (Tetap)</strong></div>
+              <div class="sys-tile"><span>Ambang Nyala / Mati</span><strong id="sumHyst">&gt; 30.0 / &lt; 29.5 &deg;C</strong></div>
+              <div class="sys-tile"><span>Polling Setelan ESP32</span><strong>Tiap &plusmn;15 dtk</strong></div>
+              <div class="sys-tile"><span>Kelengkapan Sesi</span><strong id="sumCompleteness">--</strong></div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -379,10 +418,10 @@
           </div>
           <div class="field">
             <label for="cfgInterval">Interval Kirim Data (5 – 3600 detik)</label>
-            <input id="cfgInterval" type="number" min="5" max="3600" value="15" />
+            <input id="cfgInterval" type="number" min="5" max="3600" step="1" value="15" />
           </div>
           <div class="preset-row">
-            <button class="btn" type="button" onclick="document.getElementById('cfgInterval').value=10">10 dtk</button>
+            <button class="btn" type="button" onclick="document.getElementById('cfgInterval').value=10">10 dtk (Demo)</button>
             <button class="btn" type="button" onclick="document.getElementById('cfgInterval').value=15">15 dtk</button>
             <button class="btn" type="button" onclick="document.getElementById('cfgInterval').value=60">1 mnt (60 dtk)</button>
             <button class="btn" type="button" onclick="document.getElementById('cfgInterval').value=300">5 mnt (300 dtk)</button>
@@ -392,7 +431,7 @@
             <input id="cfgSetpoint" type="number" step="0.5" min="0" max="60" value="30.0" />
           </div>
           <div class="field">
-            <label for="cfgPin">PIN Pengaturan</label>
+            <label for="cfgPin">PIN Pengaturan (default: 2026)</label>
             <input id="cfgPin" type="password" placeholder="Masukkan PIN" />
           </div>
           <button class="btn btn-primary" type="button" onclick="saveConfig()">Simpan ke Firebase</button>
@@ -424,7 +463,7 @@
             <span class="card-title">Rekap Penilaian per Kelompok</span>
             <div style="font-size:0.76rem;color:var(--muted);margin-top:2px;">Hijau &ge; 90% &bull; Kuning 70–89% &bull; Merah &lt; 70% &bull; Putus = jeda &gt; 2 &times; interval</div>
           </div>
-          <button class="btn btn-primary" onclick="downloadCsv()">Unduh CSV</button>
+          <button type="button" class="btn btn-primary" onclick="downloadCsv()">Unduh CSV</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -439,7 +478,7 @@
           </table>
         </div>
         <div class="note-box">
-          Perhitungan <strong>data seharusnya</strong> memakai rentang dari log pertama hingga log terakhir dalam filter waktu aktif (dibagi interval kirim), supaya pengujian singkat tetap menunjukkan persentase kelengkapan yang proporsional. File CSV sudah menyediakan kolom kosong <code>Nilai</code> dan <code>Catatan</code>.
+          Perhitungan <strong>data seharusnya</strong> memakai rentang dari log pertama hingga log terakhir dalam filter waktu aktif (dibagi interval kirim), supaya pengujian singkat tetap menunjukkan persentase kelengkapan yang proporsional. File CSV sudah menyediakan kolom kosong <code>Nilai</code> dan <code>Catatan</code> serta diproteksi dari <em>formula injection</em>.
         </div>
       </div>
     </section>
@@ -454,7 +493,7 @@
           </div>
         </div>
 
-        <div class="card" style="display:none;">
+        <div class="card">
           <div class="card-top"><span class="card-title">Form Pendaftaran / Perbarui Anggota</span></div>
           <div class="field"><label for="tmKel">Kelompok (DEVICE_ID)</label><input id="tmKel" type="text" value="KEL01" /></div>
           <div class="field"><label for="tmNama">Nama Lengkap</label><input id="tmNama" type="text" placeholder="Contoh: Budi Santoso" /></div>
@@ -463,8 +502,23 @@
             <label for="tmPeran">Peran</label>
             <select id="tmPeran"><option value="Ketua">Ketua</option><option value="Anggota">Anggota</option></select>
           </div>
-          <div class="field"><label for="tmFoto">URL Foto HTTPS (opsional)</label><input id="tmFoto" type="url" placeholder="https://..." /></div>
-          <div class="field"><label for="tmPin">Kode Otorisasi / PIN</label><input id="tmPin" type="password" placeholder="Masukkan PIN" /></div>
+          <div class="field">
+            <label for="tmFoto">URL Foto HTTPS (opsional)</label>
+            <input id="tmFoto" type="url" placeholder="https://..." />
+          </div>
+          <div class="field">
+            <label for="tmFotoFile">Atau Upload Foto Lokal (JPEG/PNG/WebP, maks. 120 KB)</label>
+            <input id="tmFotoFile" type="file" accept="image/jpeg,image/png,image/webp" />
+            <span class="field-hint">Jika file dipilih, otomatis di-encode Base64 dan menggantikan input URL di atas.</span>
+            <div class="preview-row" id="tmFotoPreviewRow">
+              <img class="preview-thumb" id="tmFotoPreview" alt="Pratinjau foto" />
+              <div style="flex:1;min-width:0;">
+                <div id="tmFotoInfo" style="font-size:0.78rem;font-weight:600;word-break:break-word;"></div>
+                <button type="button" class="btn" style="margin-top:4px;padding:3px 9px;font-size:0.74rem;" onclick="clearFotoFile()">Hapus File</button>
+              </div>
+            </div>
+          </div>
+          <div class="field"><label for="tmPin">Kode Pendaftaran / PIN</label><input id="tmPin" type="password" placeholder="Masukkan PIN" /></div>
           <button class="btn btn-primary" type="button" onclick="saveTeamMember()">Simpan Anggota</button>
           <div class="resp-box" id="tmResp">Menunggu data...</div>
         </div>
@@ -498,7 +552,7 @@
             <strong>Yang sudah dijaga oleh Rules + Web:</strong><br/>
             &bull; <strong>API Key &amp; Whitelist ID</strong> (menolak key salah &amp; ID tak terdaftar dengan HTTP <code>401</code>)<br/>
             &bull; <strong>Validasi Rentang</strong> (<code>suhu -40..80</code>, <code>RH 0..100</code>, <code>cahaya 0..100</code>)<br/>
-            &bull; <strong>Proteksi XSS</strong> (semua teks dinamis di-<em>escape</em> dengan <code>esc()</code>)<br/>
+            &bull; <strong>Proteksi XSS &amp; CSV Injection</strong> (teks di-<em>escape</em> dengan <code>esc()</code>, URL/Base64 difilter ketat, sel CSV diamankan)<br/>
             &bull; <strong>PIN Tersembunyi</strong> pada <code>/config</code> (child <code>pin</code> disetel <code>.read: false</code>)
           </div>
           <div class="note-box">
@@ -513,16 +567,24 @@
 
   <script>
     const FIREBASE_URL = "https://monitoring-lingkungan-iot-default-rtdb.asia-southeast1.firebasedatabase.app".replace(/\/$/, '');
+    const MAX_FOTO_BYTES = 120 * 1024;
+    const MAX_FOTO_BASE64_LEN = 165000;
+    const ALLOWED_FOTO_MIME = ['image/jpeg', 'image/png', 'image/webp'];
+    const SAFE_BASE64_IMG_RE = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 
     let selectedHours = 24;
     let cachedDevices = {};
     let cachedConfigs = {};
-    let cachedTeam    = {};
+    let cachedTeam = {};
     let currentChartPoints = [];
     let visibleSeries = { suhu: true, kelembapan: true, cahaya: true };
     let lastKnownIdsKey = '';
     let lastLatestTsGlobal = null;
     let lastRekapRows = [];
+    let pendingFotoDataUrl = '';
+    let isFetchingDevices = false;
+    let isFetchingTeam = false;
+    let lastSyncOkAt = null;
 
     function esc(str) {
       return String(str ?? '').replace(/[&<>"']/g, c => ({
@@ -531,10 +593,15 @@
     }
 
     function safeImgUrl(url) {
-      if (!url) return '';
+      if (!url || typeof url !== 'string') return '';
+      const trimmed = url.trim();
+      if (!trimmed) return '';
+      if (trimmed.startsWith('data:')) {
+        return (trimmed.length <= MAX_FOTO_BASE64_LEN && SAFE_BASE64_IMG_RE.test(trimmed)) ? trimmed : '';
+      }
       try {
-        const u = new URL(url);
-        return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '';
+        const u = new URL(trimmed);
+        return u.protocol === 'https:' ? u.href : '';
       } catch { return ''; }
     }
 
@@ -542,6 +609,16 @@
       let s = String(v ?? '');
       if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
       return '"' + s.replace(/"/g, '""') + '"';
+    }
+
+    function isValidNum(v) {
+      return v !== null && v !== undefined && v !== '' && typeof v !== 'boolean' && !isNaN(Number(v));
+    }
+
+    function normTs(ts) {
+      const n = Number(ts);
+      if (!n || isNaN(n)) return 0;
+      return n < 1e12 ? n * 1000 : n;
     }
 
     function fmtDuration(ms) {
@@ -562,6 +639,11 @@
       return `${Math.floor(diff / 3600)} jam lalu`;
     }
 
+    function formatClock(d) {
+      const p = n => String(n).padStart(2, '0');
+      return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+    }
+
     function formatDateTime(ts) {
       if (!ts) return '--';
       const d = new Date(ts);
@@ -580,24 +662,51 @@
       return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     }
 
+    function setConnError(msg) {
+      const banner = document.getElementById('connBanner');
+      const badge = document.getElementById('syncBadge');
+      if (msg) {
+        banner.textContent = msg;
+        banner.classList.add('show');
+        badge.textContent = 'Koneksi Bermasalah';
+        badge.className = 'badge bad';
+      } else {
+        banner.textContent = '';
+        banner.classList.remove('show');
+        badge.textContent = lastSyncOkAt ? `Sinkron ${formatClock(lastSyncOkAt)}` : 'Tersambung';
+        badge.className = 'badge';
+      }
+    }
+
+    // Simpan & pulihkan preferensi tema
+    function applyTheme(dark) {
+      const root = document.documentElement;
+      if (dark) {
+        root.setAttribute('data-theme', 'dark');
+        document.getElementById('themeBtn').textContent = 'Mode Terang';
+      } else {
+        root.removeAttribute('data-theme');
+        document.getElementById('themeBtn').textContent = 'Mode Gelap';
+      }
+    }
+
+    try {
+      if (localStorage.getItem('iot_theme') === 'dark') applyTheme(true);
+    } catch {}
+
     // Jam & counter "berapa detik lalu" tiap 1 detik
     setInterval(() => {
-      document.getElementById('liveClock').textContent = new Date().toLocaleTimeString('id-ID');
+      document.getElementById('liveClock').textContent = formatClock(new Date());
       if (lastLatestTsGlobal) {
         document.getElementById('infoAgo').textContent = fmtAgo(lastLatestTsGlobal);
       }
     }, 1000);
+    document.getElementById('liveClock').textContent = formatClock(new Date());
 
     function toggleTheme() {
-      const root = document.documentElement;
-      const isDark = root.getAttribute('data-theme') === 'dark';
-      if (isDark) {
-        root.removeAttribute('data-theme');
-        document.getElementById('themeBtn').textContent = 'Mode Gelap';
-      } else {
-        root.setAttribute('data-theme', 'dark');
-        document.getElementById('themeBtn').textContent = 'Mode Terang';
-      }
+      const nextDark = document.documentElement.getAttribute('data-theme') !== 'dark';
+      applyTheme(nextDark);
+      try { localStorage.setItem('iot_theme', nextDark ? 'dark' : 'light'); } catch {}
       drawChart(currentChartPoints);
     }
 
@@ -632,6 +741,65 @@
       renderAll();
     });
 
+    // Fallback aman jika foto tim gagal dimuat (tanpa inline JS)
+    document.getElementById('teamGrid').addEventListener('error', (e) => {
+      const img = e.target;
+      if (img.tagName !== 'IMG' || !img.classList.contains('avatar')) return;
+      const fallback = document.createElement('div');
+      fallback.className = 'avatar';
+      fallback.textContent = img.dataset.initials || '?';
+      img.replaceWith(fallback);
+    }, true);
+
+    // Handler upload foto tim lokal (JPEG/PNG/WebP, maks 120 KB)
+    function clearFotoFile() {
+      pendingFotoDataUrl = '';
+      document.getElementById('tmFotoFile').value = '';
+      document.getElementById('tmFotoPreviewRow').classList.remove('show');
+      document.getElementById('tmFotoPreview').removeAttribute('src');
+      document.getElementById('tmFotoInfo').textContent = '';
+    }
+
+    document.getElementById('tmFoto').addEventListener('input', () => {
+      if (document.getElementById('tmFoto').value.trim()) clearFotoFile();
+    });
+
+    document.getElementById('tmFotoFile').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      const box = document.getElementById('tmResp');
+      if (!file) { clearFotoFile(); return; }
+      if (!ALLOWED_FOTO_MIME.includes(file.type)) {
+        clearFotoFile();
+        box.textContent = 'Format foto ditolak: hanya JPEG, PNG, atau WebP yang diizinkan.';
+        return;
+      }
+      if (file.size > MAX_FOTO_BYTES) {
+        clearFotoFile();
+        box.textContent = `Ukuran foto ${(file.size / 1024).toFixed(1)} KB melebihi batas maksimal 120 KB.`;
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = String(reader.result || '');
+        if (!safeImgUrl(res)) {
+          clearFotoFile();
+          box.textContent = 'Data gambar Base64 tidak valid atau melebihi batas.';
+          return;
+        }
+        pendingFotoDataUrl = res;
+        document.getElementById('tmFoto').value = '';
+        document.getElementById('tmFotoPreview').src = res;
+        document.getElementById('tmFotoInfo').textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+        document.getElementById('tmFotoPreviewRow').classList.add('show');
+        box.textContent = 'Foto siap diunggah. Tekan "Simpan Anggota".';
+      };
+      reader.onerror = () => {
+        clearFotoFile();
+        box.textContent = 'Gagal membaca file foto.';
+      };
+      reader.readAsDataURL(file);
+    });
+
     function setRing(elId, pct) {
       const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
       document.getElementById(elId).style.strokeDashoffset = 163.4 - (163.4 * clamped) / 100;
@@ -640,14 +808,24 @@
     function getIntervalForDevice(id) {
       const lat = cachedDevices[id] && cachedDevices[id].latest;
       const cfg = cachedConfigs[id];
-      if (cfg && Number(cfg.interval_dtk) >= 5) return Number(cfg.interval_dtk);
-      if (lat && Number(lat.interval_dtk) >= 5) return Number(lat.interval_dtk);
+      if (cfg && isValidNum(cfg.interval_dtk) && Number(cfg.interval_dtk) >= 5) return Number(cfg.interval_dtk);
+      if (lat && isValidNum(lat.interval_dtk) && Number(lat.interval_dtk) >= 5) return Number(lat.interval_dtk);
       return 15;
     }
 
     function getOfflineLimitMs(id) {
-      // Sesuai acuan: lebih dari 2 x interval + 1 menit (60 dtk)
+      // Sesuai aturan praktikum: > 2 x interval + 1 menit (60 dtk)
       return (2 * getIntervalForDevice(id) + 60) * 1000;
+    }
+
+    function downsampleLogs(logs, maxPoints = 150) {
+      if (logs.length <= maxPoints) return logs;
+      const result = [];
+      const step = (logs.length - 1) / (maxPoints - 1);
+      for (let i = 0; i < maxPoints; i++) {
+        result.push(logs[Math.round(i * step)]);
+      }
+      return result;
     }
 
     function drawSeries(ctx, points, key, color, padL, padT, stepX, plotH) {
@@ -676,7 +854,7 @@
 
       points.forEach((p, idx) => {
         const val = p[key];
-        if (val === null || val === undefined || isNaN(val)) {
+        if (!isValidNum(val)) {
           flushSeg();
           return;
         }
@@ -691,9 +869,9 @@
       currentChartPoints = points || [];
       const canvas = document.getElementById('historyChart');
       const rect = canvas.parentElement.getBoundingClientRect();
-      if (!rect.width) return;
+      if (!rect.width || !rect.height) return;
       const dpr = window.devicePixelRatio || 1;
-      const w = rect.width, h = rect.height || 290;
+      const w = rect.width, h = rect.height || 310;
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       const ctx = canvas.getContext('2d');
@@ -722,11 +900,19 @@
       drawSeries(ctx, currentChartPoints, 'kelembapan', getCssVar('--hum'), padL, padT, stepX, plotH);
       drawSeries(ctx, currentChartPoints, 'cahaya', getCssVar('--light'), padL, padT, stepX, plotH);
 
+      const firstD = new Date(currentChartPoints[0].ts);
+      const lastD = new Date(currentChartPoints[n - 1].ts);
+      const multiDay = firstD.toDateString() !== lastD.toDateString();
+
       ctx.textAlign = 'center'; ctx.textBaseline = 'top';
       currentChartPoints.forEach((p, idx) => {
         if (n <= 6 || idx % Math.ceil(n / 6) === 0 || idx === n - 1) {
           const d = new Date(p.ts);
-          const lbl = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+          const hh = String(d.getHours()).padStart(2, '0');
+          const mm = String(d.getMinutes()).padStart(2, '0');
+          const lbl = multiDay
+            ? `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} ${hh}:${mm}`
+            : `${hh}:${mm}`;
           ctx.fillStyle = mutedColor;
           ctx.fillText(lbl, padL + idx * stepX, padT + plotH + 8);
         }
@@ -752,14 +938,14 @@
       const pt = currentChartPoints[idx];
       drawChart(currentChartPoints, idx);
 
-      const fmt = (v, unit, dec) => (v !== undefined && v !== null && !isNaN(v)) ? `${Number(v).toFixed(dec)}${unit}` : '--';
+      const fmt = (v, unit, dec) => isValidNum(v) ? `${Number(v).toFixed(dec)}${unit}` : '--';
       tooltipEl.innerHTML =
-        `<div style="font-weight:700;margin-bottom:4px;border-bottom:1px solid var(--border);padding-bottom:3px;">${esc(formatShortTime(pt.ts))}</div>` +
+        `<div style="font-weight:700;margin-bottom:4px;border-bottom:1px solid var(--border);padding-bottom:3px;">${esc(formatShortTime(pt.ts))}${pt._dev ? ' &bull; ' + esc(pt._dev) : ''}</div>` +
         `<div class="tooltip-item"><span style="color:var(--temp)">Suhu</span><strong>${esc(fmt(pt.suhu, ' °C', 1))}</strong></div>` +
         `<div class="tooltip-item"><span style="color:var(--hum)">RH</span><strong>${esc(fmt(pt.kelembapan, ' %', 1))}</strong></div>` +
         `<div class="tooltip-item"><span style="color:var(--light)">Cahaya</span><strong>${esc(fmt(pt.cahaya, ' %', 0))}</strong></div>`;
       tooltipEl.style.display = 'block';
-      const lp = (e.clientX - rect.left + 160 > rect.width) ? (e.clientX - rect.left - 155) : (e.clientX - rect.left + 12);
+      const lp = (e.clientX - rect.left + 170 > rect.width) ? (e.clientX - rect.left - 165) : (e.clientX - rect.left + 12);
       tooltipEl.style.left = `${Math.max(8, lp)}px`;
       tooltipEl.style.top = '20px';
     });
@@ -770,7 +956,7 @@
     window.addEventListener('resize', () => drawChart(currentChartPoints));
 
     function updateStatGroup(arr, minId, avgId, maxId, suffix, decimals) {
-      const valid = arr.filter(v => v !== null && v !== undefined && !isNaN(v)).map(Number);
+      const valid = arr.filter(isValidNum).map(Number);
       if (!valid.length) {
         document.getElementById(minId).textContent = '--';
         document.getElementById(avgId).textContent = '--';
@@ -785,7 +971,7 @@
     }
 
     function syncDeviceSelectors(devIds) {
-      const key = devIds.slice().sort().join('|');
+      const key = devIds.join('|');
       if (key === lastKnownIdsKey) return;
       lastKnownIdsKey = key;
 
@@ -800,7 +986,7 @@
         o.value = id; o.textContent = id;
         sel.appendChild(o);
       });
-      if (devIds.includes(cur)) sel.value = cur;
+      sel.value = devIds.includes(cur) ? cur : 'ALL';
 
       const dl = document.getElementById('knownDevicesList');
       dl.innerHTML = '';
@@ -810,36 +996,71 @@
       });
     }
 
+    function resetLatestWidgets(labelNode) {
+      lastLatestTsGlobal = null;
+      document.getElementById('valTemp').textContent = '--';
+      document.getElementById('markerTemp').style.left = '0%';
+      document.getElementById('markerSetpoint').style.left = '60%';
+      document.getElementById('scaleSpLabel').textContent = 'SP: 30.0°C';
+      document.getElementById('sumHyst').textContent = '> 30.0 / < 29.5 °C';
+      document.getElementById('valHum').textContent = '--';
+      setRing('ringHum', 0);
+      document.getElementById('valLight').textContent = '--';
+      setRing('ringLight', 0);
+      document.getElementById('ledDot').className = 'led-dot';
+      document.getElementById('ledText').textContent = 'LED --';
+      document.getElementById('ledBadge').className = 'badge off';
+      document.getElementById('infoDevice').textContent = labelNode || '--';
+      document.getElementById('infoTime').textContent = '--';
+      document.getElementById('infoAgo').textContent = '--';
+      document.getElementById('infoInterval').textContent = '--';
+      document.getElementById('infoSetpoint').textContent = '--';
+      document.getElementById('infoRssi').textContent = '--';
+      document.getElementById('infoLdrDetail').textContent = '--';
+      document.getElementById('infoOfflineLimit').textContent = '--';
+      const condEl = document.getElementById('infoCond');
+      condEl.textContent = 'Menunggu Data';
+      condEl.className = 'badge off';
+    }
+
     function renderAll() {
-      const devIds = Object.keys(cachedDevices);
+      const devIds = Object.keys(cachedDevices).sort();
       syncDeviceSelectors(devIds);
 
       const now = Date.now();
       const selVal = document.getElementById('deviceSelect').value;
 
-      // List perangkat
+      // Daftar perangkat
       document.getElementById('deviceList').innerHTML = devIds.length ? devIds.map(id => {
-        const lat = cachedDevices[id].latest;
-        const isOn = lat && (now - lat.ts <= getOfflineLimitMs(id));
-        return `<button type="button" class="node-chip" data-dev-id="${esc(id)}">
+        const lat = cachedDevices[id] && cachedDevices[id].latest;
+        const latTs = lat ? normTs(lat.ts) : 0;
+        const isOn = lat && latTs && (now - latTs <= getOfflineLimitMs(id));
+        const activeCls = selVal === id ? 'active' : '';
+        return `<button type="button" class="node-chip ${activeCls}" data-dev-id="${esc(id)}">
           <span><i class="node-dot ${isOn ? 'on' : ''}"></i><strong>${esc(id)}</strong></span>
-          <span style="color:var(--muted);font-size:0.74rem;">${esc(lat ? fmtAgo(lat.ts) : 'Belum ada data')}</span>
+          <span style="color:var(--muted);font-size:0.74rem;">${esc(latTs ? fmtAgo(latTs) : 'Belum ada latest')}</span>
         </button>`;
       }).join('') : '<div style="color:var(--muted);font-size:0.8rem;margin-top:6px;">Belum ada perangkat.</div>';
 
       const targetIds = selVal === 'ALL' ? devIds : (cachedDevices[selVal] ? [selVal] : []);
-      let latestEntry = null, latestDevId = '--';
+      let latestEntry = null, latestDevId = '--', latestTs = 0;
       let allLogs = [];
       const cutoff = now - selectedHours * 3600 * 1000;
 
       targetIds.forEach(id => {
         const d = cachedDevices[id];
-        if (d.latest && (!latestEntry || d.latest.ts > latestEntry.ts)) {
-          latestEntry = d.latest; latestDevId = id;
+        if (!d || typeof d !== 'object') return;
+        if (d.latest && typeof d.latest === 'object') {
+          const ts = normTs(d.latest.ts);
+          if (ts > latestTs) {
+            latestEntry = d.latest; latestDevId = id; latestTs = ts;
+          }
         }
-        if (d.logs) {
+        if (d.logs && typeof d.logs === 'object') {
           Object.values(d.logs).forEach(item => {
-            if (item && item.ts >= cutoff) allLogs.push({ ...item, _dev: id });
+            if (!item || typeof item !== 'object') return;
+            const itemTs = normTs(item.ts);
+            if (itemTs >= cutoff) allLogs.push({ ...item, ts: itemTs, _dev: id });
           });
         }
       });
@@ -849,17 +1070,17 @@
       const pill = document.getElementById('statusPill');
       const stTxt = document.getElementById('statusText');
       const offLimitMs = latestDevId !== '--' ? getOfflineLimitMs(latestDevId) : 90000;
-      if (latestEntry && (now - latestEntry.ts <= offLimitMs)) {
+      if (latestEntry && latestTs && (now - latestTs <= offLimitMs)) {
         pill.classList.add('online'); stTxt.textContent = 'ONLINE';
       } else {
         pill.classList.remove('online'); stTxt.textContent = 'OFFLINE';
       }
 
-      if (latestEntry) {
-        lastLatestTsGlobal = latestEntry.ts;
-        const hasT = latestEntry.suhu !== null && latestEntry.suhu !== undefined && !isNaN(latestEntry.suhu);
-        const hasH = latestEntry.kelembapan !== null && latestEntry.kelembapan !== undefined && !isNaN(latestEntry.kelembapan);
-        const hasL = latestEntry.cahaya !== null && latestEntry.cahaya !== undefined && !isNaN(latestEntry.cahaya);
+      if (latestEntry && latestTs) {
+        lastLatestTsGlobal = latestTs;
+        const hasT = isValidNum(latestEntry.suhu);
+        const hasH = isValidNum(latestEntry.kelembapan);
+        const hasL = isValidNum(latestEntry.cahaya);
 
         document.getElementById('valTemp').textContent = hasT ? Number(latestEntry.suhu).toFixed(1) : '--';
         document.getElementById('markerTemp').style.left = `${hasT ? Math.max(0, Math.min(100, (Number(latestEntry.suhu) / 50) * 100)) : 0}%`;
@@ -867,18 +1088,19 @@
         document.getElementById('valHum').textContent = hasH ? Number(latestEntry.kelembapan).toFixed(1) : '--';
         setRing('ringHum', hasH ? latestEntry.kelembapan : 0);
 
-        document.getElementById('valLight').textContent = hasL ? latestEntry.cahaya : '--';
+        document.getElementById('valLight').textContent = hasL ? Number(latestEntry.cahaya).toFixed(0) : '--';
         setRing('ringLight', hasL ? latestEntry.cahaya : 0);
 
         const cfg = cachedConfigs[latestDevId] || {};
-        const spSet = (cfg.setpoint !== null && cfg.setpoint !== undefined) ? Number(cfg.setpoint) : null;
-        const spAkt = (latestEntry.setpoint !== null && latestEntry.setpoint !== undefined) ? Number(latestEntry.setpoint) : null;
+        const spSet = isValidNum(cfg.setpoint) ? Number(cfg.setpoint) : null;
+        const spAkt = isValidNum(latestEntry.setpoint) ? Number(latestEntry.setpoint) : null;
         const spShow = spSet !== null ? spSet : (spAkt !== null ? spAkt : 30.0);
         document.getElementById('markerSetpoint').style.left = `${Math.max(0, Math.min(100, (spShow / 50) * 100))}%`;
         document.getElementById('scaleSpLabel').textContent = `SP: ${spShow.toFixed(1)}°C`;
+        document.getElementById('sumHyst').textContent = `> ${spShow.toFixed(1)} / < ${(spShow - 0.5).toFixed(1)} °C`;
 
-        const intSet = cfg.interval_dtk ? `${cfg.interval_dtk} dtk` : '--';
-        const intAkt = latestEntry.interval_dtk ? `${latestEntry.interval_dtk} dtk` : '--';
+        const intSet = isValidNum(cfg.interval_dtk) ? `${cfg.interval_dtk} dtk` : '--';
+        const intAkt = isValidNum(latestEntry.interval_dtk) ? `${latestEntry.interval_dtk} dtk` : '--';
 
         const ledDot = document.getElementById('ledDot');
         const ledTxt = document.getElementById('ledText');
@@ -892,29 +1114,35 @@
         }
 
         document.getElementById('infoDevice').textContent = latestDevId;
-        document.getElementById('infoTime').textContent = formatDateTime(latestEntry.ts);
-        document.getElementById('infoAgo').textContent = fmtAgo(latestEntry.ts);
+        document.getElementById('infoTime').textContent = formatDateTime(latestTs);
+        document.getElementById('infoAgo').textContent = fmtAgo(latestTs);
         document.getElementById('infoInterval').textContent = `${intSet} / ${intAkt}`;
         document.getElementById('infoSetpoint').textContent =
           `${spSet !== null ? spSet.toFixed(1) + '°C' : '--'} / ${spAkt !== null ? spAkt.toFixed(1) + '°C' : '--'}`;
         document.getElementById('infoRssi').textContent =
-          (latestEntry.rssi !== undefined && latestEntry.rssi !== null) ? `${latestEntry.rssi} dBm` : '--';
+          isValidNum(latestEntry.rssi) ? `${latestEntry.rssi} dBm` : '--';
         document.getElementById('infoLdrDetail').textContent =
-          `${hasL ? latestEntry.cahaya + '%' : '--'} (ADC: ${latestEntry.raw_adc ?? '--'})`;
+          `${hasL ? Number(latestEntry.cahaya).toFixed(0) + '%' : '--'} (ADC: ${latestEntry.raw_adc ?? '--'})`;
         document.getElementById('infoOfflineLimit').textContent = `> ${Math.round(offLimitMs / 1000)} dtk`;
 
         const condEl = document.getElementById('infoCond');
         if (!hasT) { condEl.textContent = 'DHT22 Error'; condEl.className = 'badge off'; }
-        else if (latestEntry.suhu > spShow) { condEl.textContent = 'Di Atas Set Point'; condEl.className = 'badge bad'; }
-        else if (latestEntry.suhu < 22) { condEl.textContent = 'Sejuk'; condEl.className = 'badge'; }
+        else if (Number(latestEntry.suhu) > spShow) { condEl.textContent = 'Di Atas Set Point'; condEl.className = 'badge bad'; }
+        else if (Number(latestEntry.suhu) < 22) { condEl.textContent = 'Sejuk'; condEl.className = 'badge'; }
         else { condEl.textContent = 'Normal'; condEl.className = 'badge'; }
+      } else {
+        resetLatestWidgets(selVal === 'ALL' ? '--' : selVal);
       }
 
       updateStatGroup(allLogs.map(x => x.suhu), 'minTemp', 'avgTemp', 'maxTemp', '°', 1);
       updateStatGroup(allLogs.map(x => x.kelembapan), 'minHum', 'avgHum', 'maxHum', '%', 1);
       updateStatGroup(allLogs.map(x => x.cahaya), 'minLight', 'avgLight', 'maxLight', '%', 0);
       document.getElementById('infoCount').textContent = `${allLogs.length} titik`;
-      drawChart(allLogs.slice(-60));
+
+      const chartPoints = downsampleLogs(allLogs, 150);
+      document.getElementById('chartSampleNote').textContent =
+        allLogs.length > chartPoints.length ? `(ditampilkan ${chartPoints.length} sampel merata)` : '';
+      drawChart(chartPoints);
 
       // Tabel 15 data terbaru
       const recent = allLogs.slice(-15).reverse();
@@ -922,21 +1150,37 @@
         <tr>
           <td>${esc(formatDateTime(r.ts))}</td>
           <td><strong>${esc(r._dev)}</strong></td>
-          <td>${r.suhu !== null && r.suhu !== undefined ? esc(Number(r.suhu).toFixed(1)) : '--'}</td>
-          <td>${r.kelembapan !== null && r.kelembapan !== undefined ? esc(Number(r.kelembapan).toFixed(1)) : '--'}</td>
-          <td>${r.cahaya ?? '--'}</td>
+          <td>${isValidNum(r.suhu) ? esc(Number(r.suhu).toFixed(1)) : '--'}</td>
+          <td>${isValidNum(r.kelembapan) ? esc(Number(r.kelembapan).toFixed(1)) : '--'}</td>
+          <td>${isValidNum(r.cahaya) ? esc(Number(r.cahaya).toFixed(0)) : '--'}</td>
           <td>${r.led_on === true ? 'ON' : (r.led_on === false ? 'OFF' : '--')}</td>
-          <td>${r.rssi ?? '--'} dBm</td>
+          <td>${isValidNum(r.rssi) ? esc(r.rssi) + ' dBm' : '--'}</td>
         </tr>`).join('') : '<tr><td colspan="7" style="color:var(--muted);">Belum ada data dalam rentang ini.</td></tr>';
 
       renderRekap(devIds, cutoff);
+
+      // Update ringkasan kelengkapan sesi di Dashboard
+      const sumCompEl = document.getElementById('sumCompleteness');
+      if (selVal !== 'ALL') {
+        const row = lastRekapRows.find(r => r.id === selVal);
+        sumCompEl.textContent = row && row.masuk ? `${row.kelengkapan.toFixed(1)}% (${row.masuk}/${row.seharusnya})` : '--';
+      } else {
+        const activeRows = lastRekapRows.filter(r => r.masuk > 0);
+        if (activeRows.length) {
+          const avgComp = activeRows.reduce((a, b) => a + b.kelengkapan, 0) / activeRows.length;
+          sumCompEl.textContent = `${avgComp.toFixed(1)}% (${activeRows.length} node aktif)`;
+        } else {
+          sumCompEl.textContent = '--';
+        }
+      }
+
       renderTeam();
     }
 
     function getTeamByKelompok() {
       const map = {};
       Object.values(cachedTeam || {}).forEach(m => {
-        if (!m || !m.kelompok) return;
+        if (!m || typeof m !== 'object' || !m.kelompok) return;
         if (!map[m.kelompok]) map[m.kelompok] = [];
         map[m.kelompok].push(m);
       });
@@ -947,7 +1191,12 @@
       const teamMap = getTeamByKelompok();
       lastRekapRows = devIds.map(id => {
         const d = cachedDevices[id];
-        const logs = d && d.logs ? Object.values(d.logs).filter(x => x && x.ts >= cutoff).sort((a, b) => a.ts - b.ts) : [];
+        const logs = d && d.logs && typeof d.logs === 'object'
+          ? Object.values(d.logs)
+              .filter(x => x && typeof x === 'object' && normTs(x.ts) >= cutoff)
+              .map(x => ({ ...x, ts: normTs(x.ts) }))
+              .sort((a, b) => a.ts - b.ts)
+          : [];
         const intDtk = getIntervalForDevice(id);
         const intMs = intDtk * 1000;
         const anggota = (teamMap[id] || []).map(m => `${m.nama} (${m.nim})`).join(', ') || '-';
@@ -960,16 +1209,17 @@
           for (let i = 1; i < logs.length; i++) {
             if (logs[i].ts - logs[i - 1].ts > 2 * intMs) putus++;
           }
-          const temps = logs.map(x => x.suhu).filter(v => v !== null && v !== undefined && !isNaN(v)).map(Number);
+          const temps = logs.map(x => x.suhu).filter(isValidNum).map(Number);
           if (temps.length) avgSuhu = temps.reduce((a, b) => a + b, 0) / temps.length;
-          const rssis = logs.map(x => x.rssi).filter(v => v !== null && v !== undefined && !isNaN(v) && Number(v) !== 0).map(Number);
+          const rssis = logs.map(x => x.rssi).filter(v => isValidNum(v) && Number(v) !== 0).map(Number);
           if (rssis.length) avgRssi = rssis.reduce((a, b) => a + b, 0) / rssis.length;
         }
         return { id, anggota, intDtk, masuk: logs.length, seharusnya, kelengkapan, putus, durasi: fmtDuration(durasiMs), avgSuhu, avgRssi };
       });
 
       document.getElementById('rekapTableBody').innerHTML = lastRekapRows.length ? lastRekapRows.map(r => {
-        const cls = r.kelengkapan >= 90 ? 'badge' : (r.kelengkapan >= 70 ? 'badge warn' : 'badge bad');
+        const pctDisp = Number(r.kelengkapan.toFixed(1));
+        const cls = pctDisp >= 90 ? 'badge' : (pctDisp >= 70 ? 'badge warn' : 'badge bad');
         return `<tr>
           <td><strong>${esc(r.id)}</strong></td>
           <td style="white-space:normal;min-width:160px;">${esc(r.anggota)}</td>
@@ -997,11 +1247,15 @@
         ].map(csvCell).join(','));
       });
       const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `rekap-iot-${selectedHours}jam.csv`;
+      a.href = url;
+      const period = selectedHours === 168 ? '7hari' : `${selectedHours}jam`;
+      a.download = `rekap-iot-${period}.csv`;
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(a.href);
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     function renderTeam() {
@@ -1009,15 +1263,15 @@
       const kels = Object.keys(map).sort();
       const grid = document.getElementById('teamGrid');
       if (!kels.length) {
-        grid.innerHTML = '<div style="color:var(--muted);font-size:0.84rem;">Belum ada anggota terdaftar.</div>';
+        grid.innerHTML = '<div style="color:var(--muted);font-size:0.84rem;">Belum ada anggota terdaftar. Isi form di samping.</div>';
         return;
       }
       grid.innerHTML = kels.map(kel => {
         const membersHtml = map[kel].map(m => {
           const url = safeImgUrl(m.foto_url);
-          const init = String(m.nama || '?').split(/\s+/).slice(0, 2).map(x => x[0] || '').join('').toUpperCase();
+          const init = String(m.nama || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0] || '').join('').toUpperCase() || '?';
           const av = url
-            ? `<img class="avatar" src="${esc(url)}" alt="${esc(m.nama)}" />`
+            ? `<img class="avatar" src="${esc(url)}" alt="${esc(m.nama)}" data-initials="${esc(init)}" />`
             : `<div class="avatar">${esc(init)}</div>`;
           return `<div class="member-row">
             ${av}
@@ -1041,10 +1295,23 @@
       const pin = document.getElementById('cfgPin').value;
       const box = document.getElementById('cfgResp');
 
-      if (!id || /[.#$\[\]\/]/.test(id)) {
+      if (!id || /[.#$\[\]\/<>]/.test(id)) {
         box.textContent = 'Error: DEVICE_ID tidak boleh kosong atau mengandung karakter terlarang Firebase.';
         return;
       }
+      if (!Number.isInteger(intVal) || intVal < 5 || intVal > 3600) {
+        box.textContent = 'Error: Interval kirim data harus bilangan bulat antara 5 hingga 3600 detik.';
+        return;
+      }
+      if (isNaN(spVal) || spVal < 0 || spVal > 60) {
+        box.textContent = 'Error: Set point suhu harus antara 0 hingga 60 °C.';
+        return;
+      }
+      if (!pin) {
+        box.textContent = 'Error: PIN pengaturan wajib diisi.';
+        return;
+      }
+
       box.textContent = 'Mengirim setelan...';
       try {
         const res = await fetch(`${FIREBASE_URL}/config/${encodeURIComponent(id)}.json`, {
@@ -1054,7 +1321,10 @@
         });
         const txt = await res.text();
         box.textContent = `HTTP ${res.status} (${res.ok ? 'BERHASIL — ESP32 akan menerapkan dalam ±15 detik' : 'DITOLAK'})\n${txt}`;
-        if (res.ok) fetchConfigs([id]);
+        if (res.ok) {
+          await fetchConfigs([id]);
+          renderAll();
+        }
       } catch (e) {
         box.textContent = 'Gagal terhubung: ' + e.message;
       }
@@ -1073,16 +1343,43 @@
         box.textContent = 'Kelompok, nama, dan NIM wajib diisi.';
         return;
       }
+      if (/[.#$\[\]\/<>]/.test(kel)) {
+        box.textContent = 'Kelompok (DEVICE_ID) tidak boleh mengandung karakter terlarang Firebase.';
+        return;
+      }
+      if (!pin) {
+        box.textContent = 'Kode Pendaftaran / PIN wajib diisi.';
+        return;
+      }
+
+      let fotoFinal = '';
+      if (pendingFotoDataUrl) {
+        fotoFinal = pendingFotoDataUrl;
+      } else if (fotoRaw) {
+        fotoFinal = safeImgUrl(fotoRaw);
+        if (!fotoFinal) {
+          box.textContent = 'URL foto harus valid dan diawali https:// (atau gunakan upload file JPEG/PNG/WebP maks. 120 KB).';
+          return;
+        }
+      }
+
       const key = `${kel}_${nama}`.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+      box.textContent = 'Menyimpan anggota...';
       try {
         const res = await fetch(`${FIREBASE_URL}/team/${encodeURIComponent(key)}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ kelompok: kel, nama, nim, peran, foto_url: safeImgUrl(fotoRaw), pin })
+          body: JSON.stringify({ kelompok: kel, nama, nim, peran, foto_url: fotoFinal, pin })
         });
         const txt = await res.text();
-        box.textContent = `HTTP ${res.status}\n${txt}`;
-        if (res.ok) fetchTeam();
+        box.textContent = `HTTP ${res.status} (${res.ok ? 'BERHASIL' : 'DITOLAK'})\n${txt}`;
+        if (res.ok) {
+          document.getElementById('tmNama').value = '';
+          document.getElementById('tmNim').value = '';
+          document.getElementById('tmFoto').value = '';
+          clearFotoFile();
+          fetchTeam();
+        }
       } catch (e) {
         box.textContent = 'Gagal menyimpan: ' + e.message;
       }
@@ -1108,8 +1405,8 @@
       const cahaya = Number(document.getElementById('ujiCahaya').value);
       const box = document.getElementById('ujiResp');
 
-      if (!id || /[.#$\[\]\/]/.test(id)) {
-        box.textContent = 'Ditolak klien/Firebase: key path tidak boleh kosong atau berisi . # $ [ ] / (XSS tag otomatis diblokir).';
+      if (!id || /[.#$\[\]\/<>]/.test(id)) {
+        box.textContent = 'Ditolak klien/Firebase: key path tidak boleh kosong atau berisi . # $ [ ] / < > (XSS tag otomatis diblokir).';
         return;
       }
       box.textContent = 'Mengirim POST...';
@@ -1148,25 +1445,38 @@
     }
 
     async function fetchTeam() {
+      if (isFetchingTeam) return;
+      isFetchingTeam = true;
       try {
         const res = await fetch(`${FIREBASE_URL}/team.json`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        if (data && typeof data === 'object') cachedTeam = data;
+        cachedTeam = (data && typeof data === 'object' && !Array.isArray(data)) ? data : {};
         renderTeam();
-      } catch {}
+      } catch (e) {
+        console.error('Gagal mengambil data tim:', e);
+      } finally {
+        isFetchingTeam = false;
+      }
     }
 
     async function fetchFirebase() {
+      if (isFetchingDevices) return;
+      isFetchingDevices = true;
       try {
         const res = await fetch(`${FIREBASE_URL}/devices.json`);
+        if (!res.ok) throw new Error(`Firebase HTTP ${res.status}`);
         const data = await res.json();
-        if (data && typeof data === 'object') {
-          cachedDevices = data;
-          await fetchConfigs(Object.keys(data));
-        }
+        cachedDevices = (data && typeof data === 'object' && !Array.isArray(data)) ? data : {};
+        lastSyncOkAt = new Date();
+        setConnError('');
+        await fetchConfigs(Object.keys(cachedDevices));
         renderAll();
       } catch (e) {
         console.error('Gagal mengambil data Firebase:', e);
+        setConnError(`Gagal mengambil data dari Firebase (${e.message}). Periksa koneksi internet atau Rules database.`);
+      } finally {
+        isFetchingDevices = false;
       }
     }
 
