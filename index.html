@@ -267,12 +267,12 @@
     <div class="conn-banner" id="connBanner"></div>
 
     <nav class="nav-tabs">
-      <button type="button" class="tab-btn active" onclick="openTab('tabDash', this)">Dashboard</button>
-      <button type="button" class="tab-btn" onclick="openTab('tabAtur', this)">Atur &amp; Kontrol</button>
-      <button type="button" class="tab-btn" onclick="openTab('tabRekap', this)">Rekap &amp; CSV</button>
-      <button type="button" class="tab-btn" onclick="openTab('tabTim', this)">Tim</button>
-      <button type="button" class="tab-btn" onclick="openTab('tabUji', this)">Uji Kirim (Keamanan)</button>
-    </nav>
+    <button type="button" class="tab-btn active" onclick="openTab('tabDash', this)">Dashboard</button>
+    <button type="button" class="tab-btn" onclick="openTab('tabAtur', this)">Kontrol &amp; Konfigurasi</button>
+    <button type="button" class="tab-btn" onclick="openTab('tabRekap', this)">Laporan &amp; Ekspor</button>
+    <button type="button" class="tab-btn" onclick="openTab('tabTim', this)">Tim Pengembang</button>
+    <button type="button" class="tab-btn" onclick="openTab('tabUji', this)">Diagnostik</button>
+  </nav>
 
     <!-- TAB 1: DASHBOARD -->
     <section id="tabDash" class="tab-panel active">
@@ -421,7 +421,7 @@
             <input id="cfgInterval" type="number" min="5" max="3600" step="1" value="15" />
           </div>
           <div class="preset-row">
-            <button class="btn" type="button" onclick="document.getElementById('cfgInterval').value=10">10 dtk (Demo)</button>
+            <button class="btn" type="button" onclick="document.getElementById('cfgInterval').value=10">10 dtk</button>
             <button class="btn" type="button" onclick="document.getElementById('cfgInterval').value=15">15 dtk</button>
             <button class="btn" type="button" onclick="document.getElementById('cfgInterval').value=60">1 mnt (60 dtk)</button>
             <button class="btn" type="button" onclick="document.getElementById('cfgInterval').value=300">5 mnt (300 dtk)</button>
@@ -431,7 +431,7 @@
             <input id="cfgSetpoint" type="number" step="0.5" min="0" max="60" value="30.0" />
           </div>
           <div class="field">
-            <label for="cfgPin">PIN Pengaturan (default: 2026)</label>
+            <label for="cfgPin">PIN Pengaturan</label>
             <input id="cfgPin" type="password" placeholder="Masukkan PIN" />
           </div>
           <button class="btn btn-primary" type="button" onclick="saveConfig()">Simpan ke Firebase</button>
@@ -460,7 +460,7 @@
       <div class="card">
         <div class="card-top">
           <div>
-            <span class="card-title">Rekap Penilaian per Kelompok</span>
+            <span class="card-title">Laporan Performa &amp; Ketersediaan Perangkat</span>
             <div style="font-size:0.76rem;color:var(--muted);margin-top:2px;">Hijau &ge; 90% &bull; Kuning 70–89% &bull; Merah &lt; 70% &bull; Putus = jeda &gt; 2 &times; interval</div>
           </div>
           <button type="button" class="btn btn-primary" onclick="downloadCsv()">Unduh CSV</button>
@@ -538,7 +538,7 @@
             <button class="btn" type="button" onclick="fillTestPreset('xss')">Tes XSS</button>
           </div>
           <div class="field"><label for="ujiDev">DEVICE_ID</label><input id="ujiDev" type="text" value="UJI" /></div>
-          <div class="field"><label for="ujiKey">API_KEY</label><input id="ujiKey" type="text" value="TOLI5-2026-RAHASIA" /></div>
+          <div class="field"><label for="ujiKey">API_KEY</label><input id="ujiKey" type="password" value="" placeholder="Masukkan API key perangkat" autocomplete="off" /></div>
           <div class="field"><label for="ujiSuhu">Suhu (&deg;C)</label><input id="ujiSuhu" type="number" step="0.1" value="27.4" /></div>
           <div class="field"><label for="ujiHum">Kelembapan (%RH)</label><input id="ujiHum" type="number" step="0.1" value="65.8" /></div>
           <div class="field"><label for="ujiCahaya">Cahaya (%)</label><input id="ujiCahaya" type="number" value="55" /></div>
@@ -547,21 +547,21 @@
         </div>
 
         <div class="card">
-          <div class="card-top"><span class="card-title">Lapisan Pengaman &amp; Batasan Praktikum</span></div>
+          <div class="card-top"><span class="card-title">Status Arsitektur &amp; Protokol</span></div>
           <div class="note-box">
-            <strong>Yang sudah dijaga oleh Rules + Web:</strong><br/>
-            &bull; <strong>API Key &amp; Whitelist ID</strong> (menolak key salah &amp; ID tak terdaftar dengan HTTP <code>401</code>)<br/>
-            &bull; <strong>Validasi Rentang</strong> (<code>suhu -40..80</code>, <code>RH 0..100</code>, <code>cahaya 0..100</code>)<br/>
-            &bull; <strong>Proteksi XSS &amp; CSV Injection</strong> (teks di-<em>escape</em> dengan <code>esc()</code>, URL/Base64 difilter ketat, sel CSV diamankan)<br/>
-            &bull; <strong>PIN Tersembunyi</strong> pada <code>/config</code> (child <code>pin</code> disetel <code>.read: false</code>)
+            <strong>Spesifikasi Keamanan Sistem:</strong><br/>
+            &bull; <strong>Protokol:</strong> HTTPS (REST API) menuju Firebase Realtime Database<br/>
+            &bull; <strong>Otorisasi:</strong> API Key &amp; <em>Whitelist</em> Device ID (menolak akses tidak sah dengan HTTP <code>401</code>)<br/>
+            &bull; <strong>Validasi Data:</strong> Filter rentang sensor di sisi server (<code>suhu -40..80 °C</code>, <code>RH 0..100%</code>, <code>cahaya 0..100%</code>)<br/>
+            &bull; <strong>Sanitasi Tampilan:</strong> Proteksi XSS dengan fungsi <code>esc()</code> pada seluruh input dinamis
           </div>
           <div class="note-box">
-            <strong>Catatan Menuju Produksi:</strong><br/>
-            &bull; <code>client.setInsecure()</code> tidak memverifikasi sertifikat TLS; produksi wajib memakai <code>setCACert()</code>.<br/>
-            &bull; Kunci yang ditanam di firmware atau dibaca bareng node publik tidak aman untuk produksi—gunakan <strong>Firebase Authentication</strong> atau backend perantara serta <em>rate limit</em>.
+            <strong>Sinkronisasi Perangkat:</strong><br/>
+            &bull; Pengiriman telemetri mengikuti interval yang tersimpan di server.<br/>
+            &bull; Pemeriksaan pembaruan konfigurasi (<em>polling</em>) berjalan otomatis setiap <strong>&plusmn;15 detik</strong>.<br/>
+            &bull; Data anomali atau gagal baca sensor disaring sebelum dikirim ke basis data.
           </div>
         </div>
-      </div>
     </section>
   </div>
 
@@ -1387,7 +1387,7 @@
 
     function fillTestPreset(type) {
       document.getElementById('ujiDev').value = 'UJI';
-      document.getElementById('ujiKey').value = 'TOLI5-2026-RAHASIA';
+      document.getElementById('ujiKey').value = '';
       document.getElementById('ujiSuhu').value = 27.4;
       document.getElementById('ujiHum').value = 65.8;
       document.getElementById('ujiCahaya').value = 55;
